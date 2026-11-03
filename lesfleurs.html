@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Fleurs — Un Signe de la Création d'Allah</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #030d1a;
+  --gold: #d4a843;
+  --gold-light: #f5d57a;
+  --silver-dim: #7a9bbf;
+  --white: #eef3ff;
+  --text: #d8e8ff;
+  --text-dim: #7a9bbf;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--night); color:var(--text); font-family:'Lato',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ══ HEADER ══ */
+#sky-header {
+  position:relative; width:100%; height:240px; overflow:hidden;
+  background:linear-gradient(180deg,#02060f 0%,#07111f 40%,#0a1a1c 70%,#0b2014 100%);
+}
+.hstar { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--dur,3s) ease-in-out infinite var(--del,0s); }
+@keyframes twinkle { 0%,100%{ opacity:var(--op,.6); } 50%{ opacity:.04; } }
+#h-glow { position:absolute; bottom:0; left:0; right:0; height:130px; background:radial-gradient(ellipse at 50% 100%,rgba(212,168,67,.14),transparent 70%); }
+.fl-sway { animation:flSway 5s ease-in-out infinite; }
+@keyframes flSway { 0%,100%{ transform:rotate(calc(var(--sw,2deg) * -1)); } 50%{ transform:rotate(var(--sw,2deg)); } }
+.petal-fall { position:absolute; border-radius:50% 0 50% 50%; animation:petalFall var(--pf,7s) ease-in infinite var(--pfd,0s); }
+@keyframes petalFall {
+  0%{ transform:translateY(-10px) rotate(0deg) translateX(0); opacity:0; }
+  10%{ opacity:.9; }
+  100%{ transform:translateY(250px) rotate(var(--pr,300deg)) translateX(var(--px,25px)); opacity:0; }
+}
+.bee { position:absolute; left:-30px; animation:beeFly var(--bf,16s) linear infinite var(--bd,0s); }
+@keyframes beeFly {
+  0%{ transform:translate(0,0); }
+  25%{ transform:translate(26vw,-18px); }
+  50%{ transform:translate(52vw,8px); }
+  75%{ transform:translate(78vw,-14px); }
+  100%{ transform:translate(106vw,4px); }
+}
+.wingflap { animation:wingFlap .14s linear infinite; transform-box:fill-box; transform-origin:center bottom; }
+@keyframes wingFlap { 0%,100%{ transform:scaleY(1); } 50%{ transform:scaleY(.35); } }
+
+#sky-label {
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; z-index:5; padding:10px 30px;
+  background:radial-gradient(ellipse at center,rgba(3,13,26,.78) 0%,rgba(3,13,26,.5) 55%,transparent 100%);
+}
+#sky-label h1 { font-family:'Scheherazade New',serif; font-size:24px; color:var(--gold-light); text-shadow:0 0 20px rgba(212,168,67,.5); }
+#sky-label p { font-size:11px; color:var(--silver-dim); letter-spacing:2.5px; text-transform:uppercase; margin-top:3px; }
+
+/* ══ SCREENS ══ */
+#app { display:flex; flex-direction:column; min-height:100vh; }
+.screen { display:none; flex:1; }
+.screen.active { display:block; }
+
+/* ══ INTRO ══ */
+#intro-wrap { max-width:700px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#skip-intro { text-align:right; margin-bottom:1rem; }
+#skip-intro button { background:none; border:none; color:var(--text-dim); font-size:12px; cursor:pointer; letter-spacing:.5px; font-family:'Lato',sans-serif; text-decoration:underline; text-underline-offset:3px; }
+#skip-intro button:hover { color:var(--text); }
+#slide-dots { display:flex; justify-content:center; gap:8px; margin-bottom:2rem; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:background .3s,transform .3s; cursor:pointer; }
+.dot.active { background:var(--gold); transform:scale(1.3); }
+.dot.done { background:rgba(212,168,67,.4); }
+.slide { display:none; animation:slideIn .45s ease; }
+.slide.active { display:block; }
+@keyframes slideIn { from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+
+.scene-canvas {
+  width:100%; height:200px; border-radius:14px; margin-bottom:1.4rem;
+  overflow:hidden; position:relative; border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,#020a14,#06140f);
+}
+
+/* ══ SCENE ANIMATIONS ══ */
+@keyframes shimmer { 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+@keyframes fallRain { from{ transform:translateY(0); opacity:0; } 15%{ opacity:1; } to{ transform:translateY(110px); opacity:0; } }
+@keyframes bloom { 0%{ transform:scale(.25); opacity:.35; } 45%{ transform:scale(1); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+@keyframes scentRing { 0%{ transform:scale(.4); opacity:.6; } 100%{ transform:scale(3.1); opacity:0; } }
+@keyframes beeCircle { 0%{ transform:translate(0,0); } 25%{ transform:translate(42px,-18px); } 50%{ transform:translate(72px,6px); } 75%{ transform:translate(30px,24px); } 100%{ transform:translate(0,0); } }
+@keyframes drift { 0%,100%{ transform:translate(0,0); opacity:.3; } 50%{ transform:translate(var(--dx,10px),var(--dy,-12px)); opacity:.9; } }
+@keyframes tasbihFloat { 0%,100%{ transform:translateY(0); opacity:.5; } 50%{ transform:translateY(-8px) translateX(var(--tx,4px)); opacity:1; } }
+@keyframes sparklePop { 0%,100%{ transform:scale(0); opacity:0; } 50%{ transform:scale(1); opacity:.9; } }
+
+/* ── TEXT / LAYOUT ── */
+.slide-num { font-size:11px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:.5rem; font-weight:700; }
+.slide h2 { font-family:'Scheherazade New',serif; font-size:22px; color:var(--gold-light); line-height:1.4; margin-bottom:.75rem; text-shadow:0 0 16px rgba(212,168,67,.3); }
+.slide-body { font-size:14.5px; line-height:1.75; color:var(--text); margin-bottom:1.1rem; }
+.ayah-box { background:rgba(212,168,67,.07); border-left:3px solid var(--gold); border-radius:0 10px 10px 0; padding:.85rem 1rem; margin-bottom:1.3rem; }
+.ayah-ar { font-family:'Scheherazade New',serif; font-size:17px; color:var(--gold); line-height:1.8; display:block; margin-bottom:.3rem; }
+.ayah-fr { font-size:13px; color:var(--silver-dim); font-style:italic; line-height:1.5; }
+.key-fact { display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:.85rem 1rem; margin-bottom:.75rem; }
+.key-fact-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.key-fact p { font-size:13.5px; line-height:1.6; color:var(--text); }
+.key-fact p strong { color:var(--gold-light); font-weight:700; }
+.slide-nav { display:flex; gap:10px; margin-top:1.5rem; }
+.btn-prev,.btn-next,.btn-quiz { padding:11px 24px; border-radius:10px; font-size:14px; font-family:'Lato',sans-serif; cursor:pointer; font-weight:700; letter-spacing:.3px; transition:background .2s,border-color .2s,transform .1s; }
+.btn-prev { background:transparent; border:1px solid rgba(255,255,255,.15); color:var(--text-dim); }
+.btn-prev:hover { background:rgba(255,255,255,.05); }
+.btn-next { flex:1; background:linear-gradient(135deg,rgba(212,168,67,.22),rgba(212,168,67,.1)); border:1px solid rgba(212,168,67,.5); color:var(--gold-light); }
+.btn-next:hover { background:linear-gradient(135deg,rgba(212,168,67,.35),rgba(212,168,67,.18)); border-color:rgba(212,168,67,.75); }
+.btn-quiz { flex:1; background:linear-gradient(135deg,rgba(58,173,114,.25),rgba(58,173,114,.1)); border:1px solid rgba(58,173,114,.5); color:#7de0b0; }
+.btn-quiz:hover { background:linear-gradient(135deg,rgba(58,173,114,.38),rgba(58,173,114,.2)); border-color:rgba(58,173,114,.75); }
+.btn-prev:active,.btn-next:active,.btn-quiz:active { transform:scale(.97); }
+
+/* ══ QUIZ ══ */
+#quiz-wrap { max-width:680px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.4rem; }
+.score-pill { background:rgba(212,168,67,.13); border:1px solid rgba(212,168,67,.35); border-radius:20px; padding:5px 16px; font-size:13px; color:var(--gold); font-weight:700; }
+.prog-wrap { flex:1; margin:0 14px; height:4px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+#qprog { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:4px; transition:width .5s ease; width:0%; }
+.q-count { font-size:13px; color:var(--text-dim); white-space:nowrap; }
+#q-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:1.75rem; margin-bottom:1.2rem; }
+#q-icon { width:36px;height:36px;border-radius:10px;background:rgba(212,168,67,.14);border:1px solid rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:1rem; }
+#q-text { font-size:15.5px;line-height:1.65;color:var(--white);margin-bottom:1.4rem; }
+#options { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.opt { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--text); font-family:'Lato',sans-serif; cursor:pointer; text-align:left; line-height:1.4; transition:background .17s,border-color .17s,transform .1s; }
+.opt:hover:not(:disabled) { background:rgba(212,168,67,.1);border-color:rgba(212,168,67,.4);transform:translateY(-1px); }
+.opt:active:not(:disabled) { transform:scale(.98); }
+.opt.correct { background:rgba(58,173,114,.18);border-color:rgba(58,173,114,.6);color:#7de0b0; }
+.opt.wrong   { background:rgba(224,82,82,.15); border-color:rgba(224,82,82,.5);color:#f5a0a0; }
+.opt:disabled { cursor:default; }
+#fb-box { background:rgba(212,168,67,.07); border:1px solid rgba(212,168,67,.2); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.2rem; display:none; animation:fadeUp .35s ease; }
+#fb-text { font-size:14px;line-height:1.7;color:var(--text);margin-bottom:.7rem; }
+#fb-ayah { font-family:'Scheherazade New',serif; font-size:15px; color:var(--gold); border-left:2px solid var(--gold); padding-left:12px; line-height:1.7; }
+#qnext { width:100%; padding:13px; background:linear-gradient(135deg,rgba(212,168,67,.2),rgba(212,168,67,.08)); border:1px solid rgba(212,168,67,.45); border-radius:10px; color:var(--gold-light); font-family:'Lato',sans-serif; font-size:15px; font-weight:700; cursor:pointer; display:none; letter-spacing:.4px; transition:background .2s,border-color .2s; }
+#qnext:hover { background:linear-gradient(135deg,rgba(212,168,67,.32),rgba(212,168,67,.16));border-color:rgba(212,168,67,.7); }
+#end-screen { display:none;text-align:center;padding:2.5rem 1rem;animation:fadeUp .5s ease; }
+#end-badge { width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.2),rgba(212,168,67,.04));border:2px solid rgba(212,168,67,.5);margin:0 auto 1.4rem;display:flex;align-items:center;justify-content:center;font-size:36px; }
+#end-title { font-family:'Scheherazade New',serif;font-size:22px;color:var(--gold-light);margin-bottom:.5rem; }
+#end-big { font-size:52px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:.4rem; }
+#end-sub { font-size:13px;color:var(--text-dim);margin-bottom:.5rem; }
+#end-msg { font-size:14px;color:var(--text);line-height:1.65;max-width:400px;margin:0 auto 2rem; }
+.end-btns { display:flex;gap:10px;justify-content:center;flex-wrap:wrap; }
+#restart-btn,#review-btn { padding:11px 28px; border-radius:10px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:background .2s,border-color .2s; }
+#restart-btn { background:transparent;border:1px solid rgba(212,168,67,.5);color:var(--gold); }
+#restart-btn:hover { background:rgba(212,168,67,.12);border-color:rgba(212,168,67,.8); }
+#review-btn { background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text-dim); }
+#review-btn:hover { background:rgba(255,255,255,.06); }
+@keyframes fadeUp { from{ opacity:0;transform:translateY(10px); } to{ opacity:1;transform:translateY(0); } }
+@media(max-width:480px){
+  #options{ grid-template-columns:1fr; }
+  .slide h2{ font-size:19px; }
+  #sky-label h1{ font-size:20px; }
+  #sky-label{ padding:8px 14px; }
+  #intro-wrap,#quiz-wrap{ padding:1.4rem 1rem 2.5rem; }
+  .slide-nav{ flex-direction:column; }
+  .btn-prev{ order:2; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HEADER ══ -->
+<div id="sky-header">
+  <div id="hstars"></div>
+  <div id="h-glow"></div>
+  <div id="h-flowers"></div>
+  <div id="h-petals"></div>
+  <div id="h-bees"></div>
+  <div id="sky-label">
+    <h1>الزُّهُورُ — آيَةٌ مِنْ آيَاتِ اللهِ</h1>
+    <p>Les Fleurs — Un Signe de la Création d'Allah</p>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div id="intro-wrap">
+    <div id="skip-intro"><button onclick="startQuiz()">Passer directement au quiz →</button></div>
+    <div id="slide-dots"></div>
+
+    <!-- SLIDE 0 : Jardins pleins de beauté -->
+    <div class="slide active" id="sl-0">
+      <div class="scene-canvas" id="sc0"></div>
+      <div class="slide-num">Leçon 1 · 6 leçons</div>
+      <h2>Des Jardins Pleins de Beauté — حَدَائِقَ ذَاتَ بَهْجَةٍ</h2>
+      <p class="slide-body">
+        Allah rappelle qu'Il fait descendre l'eau du ciel et qu'Il en fait pousser
+        des <strong style="color:var(--gold-light)">jardins pleins de beauté (بَهْجَة)</strong>.
+        Le jardinier sème, arrose et soigne — mais la vie qui jaillit de la graine
+        n'est pas entre ses mains. Chaque fleur qui s'ouvre est un
+        <strong style="color:var(--gold-light)">don visible</strong> de la générosité d'Allah.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَأَنزَلَ لَكُم مِّنَ السَّمَاءِ مَاءً فَأَنبَتْنَا بِهِ حَدَائِقَ ذَاتَ بَهْجَةٍ مَّا كَانَ لَكُمْ أَن تُنبِتُوا شَجَرَهَا ﴾</span>
+        <span class="ayah-fr">« N’est-ce pas Lui qui a créé les cieux et la Terre et qui vous a fait descendre du ciel une eau avec laquelle Nous avons fait pousser des jardins pleins de beauté. Vous n’étiez nullement capables de faire pousser leurs arbres. » — An-Naml : 60</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌸</span>
+        <p>Le mot <strong>بَهْجَة</strong> (<em>bahja</em>) évoque une beauté qui <strong>réjouit le cœur</strong>. Le Coran ne présente pas la beauté des fleurs comme un détail : c'est une grâce offerte à l'homme, au-delà de la simple nécessité de se nourrir.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌍</span>
+        <p>On connaît plus de <strong>300 000 espèces de plantes à fleurs</strong> — elles forment la grande majorité des plantes terrestres. Autant de formes, de couleurs et de parfums qu'Allah a fait naître d'une même eau et d'une même terre.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-next" onclick="goSlide(1)">Suivant → Une Même Eau, Mille Couleurs</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 : Même eau, couleurs -->
+    <div class="slide" id="sl-1">
+      <div class="scene-canvas" id="sc1"></div>
+      <div class="slide-num">Leçon 2 · 6 leçons</div>
+      <h2>Une Même Eau, Mille Couleurs — مَاءٍ وَاحِدٍ</h2>
+      <p class="slide-body">
+        Le Coran attire l'attention sur un fait frappant : des cultures voisines,
+        <strong style="color:var(--gold-light)">arrosées d'une même eau</strong>,
+        donnent pourtant des fruits différents en goût et en nature.
+        Il en va de même pour les fleurs : même pluie, même sol — et une explosion
+        de formes et de couleurs. Cette diversité n'est pas un hasard, elle est un
+        <strong style="color:var(--gold-light)">signe pour ceux qui raisonnent</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ يُسْقَىٰ بِمَاءٍ وَاحِدٍ وَنُفَضِّلُ بَعْضَهَا عَلَىٰ بَعْضٍ فِي الْأُكُلِ ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَعْقِلُونَ ﴾</span>
+        <span class="ayah-fr">« Tout cela est arrosé d'une même eau, et Nous favorisons certains sur d'autres quant au goût. Il y a là des signes pour des gens qui raisonnent. » — Ar-Ra'd : 4</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🐝</span>
+        <p>Les couleurs ont une fonction : elles <strong>parlent aux pollinisateurs</strong>. Les abeilles ne voient pas le rouge mais perçoivent l'ultraviolet : beaucoup de fleurs portent des motifs UV, invisibles pour nous, qui guident l'insecte vers le nectar comme une piste d'atterrissage.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">📏</span>
+        <p>La diversité va de l'infiniment petit à l'immense : la <strong>Wolffia</strong> porte une fleur de moins d'un millimètre, la <strong>Rafflesia</strong> peut atteindre près d'un mètre de diamètre, et les orchidées comptent plus de <strong>25 000 espèces</strong>.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(0)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(2)">Suivant → Le Parfum des Fleurs</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : Parfum -->
+    <div class="slide" id="sl-2">
+      <div class="scene-canvas" id="sc2"></div>
+      <div class="slide-num">Leçon 3 · 6 leçons</div>
+      <h2>Le Parfum — الرَّيْحَانُ</h2>
+      <p class="slide-body">
+        Dans la sourate Ar-Rahman, Allah énumère Ses bienfaits : le grain dans sa balle
+        et <strong style="color:var(--gold-light)">ar-rayhân</strong>, terme que de nombreux
+        commentateurs comprennent comme les plantes aromatiques et parfumées
+        (certains y voient aussi la subsistance). Le parfum d'une fleur est un
+        bienfait que l'on perçoit sans le voir — un <strong style="color:var(--gold-light)">langage invisible</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَالْحَبُّ ذُو الْعَصْفِ وَالرَّيْحَانُ ﴾</span>
+        <span class="ayah-fr">« Et le grain dans sa balle, et la plante parfumée. » — Ar-Rahman : 12</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">💨</span>
+        <p>Un parfum floral est un <strong>message chimique</strong> : la fleur libère des molécules volatiles que les insectes détectent de très loin. Certaines fleurs s'ouvrent et embaument surtout <strong>la nuit</strong>, pour attirer les papillons de nuit.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌹</span>
+        <p>Il faut <strong>plusieurs tonnes de pétales</strong> de rose pour obtenir un seul kilo d'huile essentielle. À l'inverse, l'arum titan aussi surnommé la « fleur-cadavre » sent la chair en décomposition pour attirer les insectes qui le pollinisent : <strong>chaque fleur est adaptée à son visiteur</strong>.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(1)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(3)">Suivant → L'Abeille et la Pollinisation</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : Abeille -->
+    <div class="slide" id="sl-3">
+      <div class="scene-canvas" id="sc3"></div>
+      <div class="slide-num">Leçon 4 · 6 leçons</div>
+      <h2>L'Abeille et les Fleurs — النَّحْلُ</h2>
+      <p class="slide-body">
+        Allah a inspiré à l'abeille de se loger, de se nourrir de ce que produisent les plantes
+        et de suivre docilement les chemins de son Seigneur. De son ventre sort
+        <strong style="color:var(--gold-light)">une boisson aux couleurs variées</strong> :
+        le miel. En butinant, l'abeille transporte aussi le pollen d'une fleur à l'autre —
+        un service rendu à toute la végétation sans qu'elle en ait conscience.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ ثُمَّ كُلِي مِن كُلِّ الثَّمَرَاتِ فَاسْلُكِي سُبُلَ رَبِّكِ ذُلُلًا ۚ يَخْرُجُ مِن بُطُونِهَا شَرَابٌ مُّخْتَلِفٌ أَلْوَانُهُ فِيهِ شِفَاءٌ لِّلنَّاسِ ﴾</span>
+        <span class="ayah-fr">« Puis mangez de toute espèce de fruits, et suivez les sentiers de votre Seigneur, rendus faciles pour vous. De leur ventre, sort une liqueur, aux couleurs variées, dans laquelle il y a une guérison pour les gens. » — An-Nahl : 69</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">👑</span>
+        <p>Les verbes adressés à l'abeille sont tous au <strong>féminin</strong> (اتَّخِذِي، كُلِي، فَاسْلُكِي). Or, chez les abeilles, les <strong>butineuses sont des femelles</strong> (les ouvrières) : le mâle, lui, ne butine pas.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🍯</span>
+        <p>La couleur du miel dépend des fleurs butinées : <strong>pâle</strong> pour l'acacia, <strong>ambrée</strong> pour le tilleul, <strong>très sombre</strong> pour le sarrasin. Environ <strong>75 % des principales cultures vivrières</strong> dépendent, au moins en partie, des pollinisateurs.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(2)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(4)">Suivant → La Graine qui se Fend</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 : Graine -->
+    <div class="slide" id="sl-4">
+      <div class="scene-canvas" id="sc4"></div>
+      <div class="slide-num">Leçon 5 · 6 leçons</div>
+      <h2>La Graine qui se Fend — فَالِقُ الْحَبِّ</h2>
+      <p class="slide-body">
+        Toute fleur commence par une graine minuscule. Allah est celui qui
+        <strong style="color:var(--gold-light)">fend le grain et le noyau</strong> et fait sortir
+        le vivant du mort. Dans la graine, tout est déjà prévu : un embryon,
+        des réserves de nourriture, et une patience étonnante — certaines attendent
+        <strong style="color:var(--gold-light)">des siècles</strong> le bon moment pour germer.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ إِنَّ اللَّهَ فَالِقُ الْحَبِّ وَالنَّوَىٰ ۖ يُخْرِجُ الْحَيَّ مِنَ الْمَيِّتِ ﴾</span>
+        <span class="ayah-fr">« Allah est Celui qui fend le grain et le noyau. Il fait sortir le vivant du mort. » — Al-An'am : 95</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌱</span>
+        <p>En 2005, une graine de palmier-dattier vieille d'environ <strong>2 000 ans</strong>, retrouvée à Massada, a germé : c'est le palmier surnommé « Mathusalem ». En 2012, des chercheurs ont même fait renaître une plante (<em>Silene stenophylla</em>) à partir de tissus vieux d'environ <strong>32 000 ans</strong>.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🔎</span>
+        <p>Ces exemples sont un <strong>émerveillement</strong> : Allah a placé dans une graine une puissance de vie capable de traverser le temps, en attendant l'eau et la chaleur.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(3)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(5)">Suivant → La Beauté Éphémère</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 : Éphémère -->
+    <div class="slide" id="sl-5">
+      <div class="scene-canvas" id="sc5"></div>
+      <div class="slide-num">Leçon 6 · 6 leçons</div>
+      <h2>La Beauté Éphémère — زَهْرَةُ الْحَيَاةِ الدُّنْيَا</h2>
+      <p class="slide-body">
+        Une fleur éclot, resplendit, puis se fane. Le Coran utilise cette image :
+        la vie d'ici-bas est comme une eau qui fait pousser la végétation,
+        puis celle-ci <strong style="color:var(--gold-light)">devient paille sèche</strong> que dispersent les vents.
+        Et le mot <strong style="color:var(--gold-light)">زَهْرَة</strong> — qui signifie à la fois « fleur » et « éclat » —
+        désigne l'éclat passager de ce monde. Contempler une fleur, c'est
+        <strong style="color:var(--gold-light)">remercier Celui qui l'offre</strong> sans s'attacher à ce qui passe.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ كَمَاءٍ أَنزَلْنَاهُ مِنَ السَّمَاءِ فَاخْتَلَطَ بِهِ نَبَاتُ الْأَرْضِ فَأَصْبَحَ هَشِيمًا تَذْرُوهُ الرِّيَاحُ ﴾</span>
+        <span class="ayah-fr">« Elle est comme une eau que Nous faisons descendre du ciel : la végétation de la terre s'en mêle, puis elle devient une paille sèche que dispersent les vents. » — Al-Kahf : 45</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌼</span>
+        <p>Dans Ta-Ha : 131, Allah parle de « la<strong>splendeur (zahra)</strong> de la vie d'ici-bas » et ajoute : <strong>وَرِزْقُ رَبِّكَ خَيْرٌ وَأَبْقَىٰ</strong> — « la subsistance de ton Seigneur est meilleure et plus durable ».</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🤲</span>
+        <p>Certaines fleurs, comme l'<strong>hémérocalle</strong> aussi appelée Lis d'un jour, ne durent qu'<strong>un seul jour</strong>. Leur brièveté n'enlève rien à leur beauté : elle rappelle que tout don vient d'Allah, et que le meilleur reste auprès de Lui. <strong>Médite sur Sa puissance et Sa générosité.</strong></p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(4)">← Précédent</button>
+        <button class="btn-quiz" onclick="startQuiz()">🎯 Tester mes connaissances →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" class="screen">
+  <div id="quiz-wrap">
+    <div id="quiz-header">
+      <div class="score-pill" id="score-pill">⭐ 0</div>
+      <div class="prog-wrap"><div id="qprog"></div></div>
+      <div class="q-count" id="q-count">1 / 8</div>
+    </div>
+    <div id="q-card">
+      <div id="q-icon">🌸</div>
+      <div id="q-text"></div>
+      <div id="options"></div>
+    </div>
+    <div id="fb-box">
+      <div id="fb-text"></div>
+      <div id="fb-ayah"></div>
+    </div>
+    <button id="qnext">Question suivante →</button>
+    <div id="end-screen">
+      <div id="end-badge"></div>
+      <div id="end-title"></div>
+      <div id="end-big"></div>
+      <div id="end-sub">points sur 8</div>
+      <div id="end-msg"></div>
+      <div class="end-btns">
+        <button id="restart-btn" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+        <button id="review-btn" onclick="reviewIntro()">📖 Revoir les leçons</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ══ HELPERS ══ */
+function flowerMarkup(cx,cy,r,color,center,n){
+  let s='';
+  for(let i=0;i<n;i++){
+    const a=(i*360/n).toFixed(1);
+    s+=`<ellipse cx="${cx}" cy="${cy-r*0.9}" rx="${r*0.4}" ry="${r*0.9}" fill="${color}" opacity=".88" transform="rotate(${a} ${cx} ${cy})"/>`;
+  }
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r*0.45}" fill="${center}"/>`;
+  return s;
+}
+
+function addStars(el,count,maxOp){
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    const z=Math.random()*2+.4;
+    s.style.cssText=`position:absolute;border-radius:50%;background:#fff;width:${z}px;height:${z}px;top:${Math.random()*40}%;left:${Math.random()*100}%;opacity:${(.05+Math.random()*(maxOp||.4)).toFixed(2)};animation:shimmer ${(2+Math.random()*4).toFixed(1)}s ease-in-out infinite ${(Math.random()*4).toFixed(1)}s`;
+    el.appendChild(s);
+  }
+}
+
+function addGround(el,h){
+  const g=document.createElement('div');
+  g.style.cssText=`position:absolute;bottom:0;left:0;right:0;height:${h}px;background:linear-gradient(180deg,rgba(20,55,20,.55),rgba(10,35,15,.9))`;
+  el.appendChild(g);
+}
+
+function flowerPlant(el,x,bottom,h,color,center,n,rr,delay){
+  const w=Math.max(h*0.6,rr*3.8);
+  const cy=rr*1.8+1;
+  const d=document.createElement('div');
+  d.style.cssText=`position:absolute;left:${x}px;bottom:${bottom}px;width:${w}px;height:${h}px;margin-left:${-w/2}px;transform-origin:50% 100%;animation:bloom ${(4+Math.random()*2).toFixed(1)}s ease-in-out infinite alternate ${delay||0}s`;
+  d.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M ${w/2} ${h} Q ${w/2+4} ${h*0.6} ${w/2} ${cy}" stroke="#2d7a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="${w/2-7}" cy="${h*0.7}" rx="7" ry="3" fill="#2d7a3a" opacity=".85" transform="rotate(-30 ${w/2-7} ${h*0.7})"/><ellipse cx="${w/2+7}" cy="${h*0.58}" rx="7" ry="3" fill="#38a050" opacity=".8" transform="rotate(28 ${w/2+7} ${h*0.58})"/>${flowerMarkup(w/2,cy,rr,color,center,n)}</svg>`;
+  el.appendChild(d);
+}
+
+function svgLayer(el,inner){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 340 200');svg.setAttribute('width','100%');svg.setAttribute('height','200');
+  svg.style.cssText='position:absolute;inset:0;pointer-events:none';
+  svg.innerHTML=inner;
+  el.appendChild(svg);
+}
+
+function addRain(el,count,fromTop,leftMin,leftSpan){
+  for(let i=0;i<count;i++){
+    const r=document.createElement('div');
+    r.style.cssText=`position:absolute;width:1.5px;height:12px;border-radius:2px;background:linear-gradient(to bottom,transparent,rgba(110,185,255,.7));top:${fromTop}px;left:${leftMin+Math.random()*leftSpan}%;animation:fallRain ${(.8+Math.random()*.6).toFixed(2)}s linear infinite ${(Math.random()*2).toFixed(2)}s`;
+    el.appendChild(r);
+  }
+}
+
+/* ══ HEADER ══ */
+(function(){
+  const sb=document.getElementById('hstars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='hstar';
+    const z=Math.random()*2+.4;
+    s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*55}%;left:${Math.random()*100}%;--op:${(.1+Math.random()*.55).toFixed(2)};--dur:${(2+Math.random()*5).toFixed(1)}s;--del:${(Math.random()*6).toFixed(1)}s;opacity:${(.1+Math.random()*.55).toFixed(2)}`;
+    sb.appendChild(s);
+  }
+  const defs=[
+    {x:25,h:70,c:'#e8607a',m:'#f5d57a',n:8,r:9},{x:70,h:95,c:'#f5d57a',m:'#c0392b',n:10,r:10},
+    {x:120,h:60,c:'#b57be0',m:'#f5d57a',n:6,r:8},{x:170,h:110,c:'#ffffff',m:'#f5c842',n:12,r:9},
+    {x:225,h:75,c:'#ff8a5c',m:'#fff2b0',n:8,r:10},{x:280,h:100,c:'#e8607a',m:'#f5d57a',n:9,r:11},
+    {x:335,h:65,c:'#7bb8f0',m:'#f5d57a',n:7,r:8},{x:390,h:115,c:'#f5d57a',m:'#8b4513',n:14,r:12},
+    {x:450,h:80,c:'#d94f8b',m:'#f5d57a',n:8,r:9},{x:505,h:100,c:'#ffffff',m:'#f5c842',n:10,r:9},
+    {x:560,h:62,c:'#b57be0',m:'#f5d57a',n:6,r:8},{x:615,h:92,c:'#ff8a5c',m:'#fff2b0',n:8,r:10},
+    {x:670,h:72,c:'#e8607a',m:'#f5d57a',n:8,r:9}
+  ];
+  let inner='<rect x="0" y="192" width="700" height="8" fill="rgba(12,40,16,.9)"/>';
+  defs.forEach((f,i)=>{
+    const top=200-f.h;
+    inner+=`<g class="fl-sway" style="transform-origin:${f.x}px 200px;--sw:${(1.2+(i%3)*0.6).toFixed(1)}deg;animation-duration:${(4+(i%4)).toFixed(1)}s;animation-delay:${(i*0.35).toFixed(2)}s"><path d="M ${f.x} 200 Q ${f.x+5} ${200-f.h/2} ${f.x} ${top}" stroke="rgba(45,122,58,.85)" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="${f.x-8}" cy="${200-f.h*0.35}" rx="8" ry="3.2" fill="rgba(45,122,58,.85)" transform="rotate(-30 ${f.x-8} ${200-f.h*0.35})"/><ellipse cx="${f.x+8}" cy="${200-f.h*0.55}" rx="8" ry="3.2" fill="rgba(56,160,80,.8)" transform="rotate(28 ${f.x+8} ${200-f.h*0.55})"/>${flowerMarkup(f.x,top,f.r,f.c,f.m,f.n)}</g>`;
+  });
+  const fw=document.getElementById('h-flowers');
+  fw.style.cssText='position:absolute;bottom:0;left:0;width:100%;height:200px';
+  fw.innerHTML=`<svg width="100%" height="200" viewBox="0 0 700 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;bottom:0;left:0">${inner}</svg>`;
+  // petals falling
+  const pw=document.getElementById('h-petals');
+  const pc=['rgba(255,170,190,.8)','rgba(255,255,255,.7)','rgba(212,168,67,.6)','rgba(200,150,255,.6)'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('div');p.className='petal-fall';
+    const sz=Math.random()*8+6;
+    p.style.cssText=`width:${sz}px;height:${sz}px;background:${pc[i%4]};top:0;left:${Math.random()*100}%;--pf:${(6+Math.random()*5).toFixed(1)}s;--pfd:${(Math.random()*7).toFixed(1)}s;--pr:${(Math.random()*360).toFixed(0)}deg;--px:${(Math.random()*40-20).toFixed(0)}px`;
+    pw.appendChild(p);
+  }
+  // bees
+  const bw=document.getElementById('h-bees');
+  const beeSVG='<svg width="22" height="16" viewBox="0 0 22 16"><ellipse cx="11" cy="9" rx="7" ry="4.5" fill="#e8b830"/><rect x="8" y="5" width="2" height="8" fill="#2a1a05" opacity=".7"/><rect x="12" y="5" width="2" height="8" fill="#2a1a05" opacity=".7"/><ellipse class="wingflap" cx="9" cy="4" rx="4" ry="2.5" fill="rgba(220,235,255,.65)"/><ellipse class="wingflap" cx="14" cy="4" rx="4" ry="2.5" fill="rgba(220,235,255,.65)"/></svg>';
+  [[110,'15s','0s'],[70,'20s','6s'],[135,'24s','11s']].forEach(([t,f,d])=>{
+    const b=document.createElement('div');b.className='bee';
+    b.style.cssText=`top:${t}px;--bf:${f};--bd:${d}`;
+    b.innerHTML=beeSVG;
+    bw.appendChild(b);
+  });
+})();
+
+/* ══ SCENES ══ */
+
+/* Sc0 : Rain makes gardens bloom */
+function buildSc0(el){
+  el.style.background='linear-gradient(180deg,#020a14,#06140f)';
+  addStars(el,18,.35);
+  const cl=document.createElement('div');
+  cl.style.cssText='position:absolute;top:14px;left:50%;margin-left:-100px;width:200px;height:46px;border-radius:26px;background:rgba(160,195,235,.2)';
+  el.appendChild(cl);
+  addRain(el,16,56,28,44);
+  addGround(el,24);
+  [[38,62,'#e8607a','#f5d57a',8,8,0],[92,84,'#f5d57a','#c0392b',10,9,.4],[146,66,'#b57be0','#f5d57a',6,8,.8],
+   [200,90,'#ffffff','#f5c842',12,9,.2],[254,70,'#ff8a5c','#fff2b0',8,9,.6],[306,80,'#d94f8b','#f5d57a',8,9,1]]
+   .forEach(([x,h,c,m,n,r,d])=>flowerPlant(el,x,22,h,c,m,n,r,d));
+  svgLayer(el,`
+    <text x="170" y="38" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.65)">حَدَائِقَ ذَاتَ بَهْجَةٍ</text>
+    <text x="170" y="185" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.6)">فَأَنبَتْنَا بِهِ حَدَائِقَ ذَاتَ بَهْجَةٍ</text>
+    <text x="170" y="196" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">An-Naml : 60 — Des jardins pleins de beauté</text>
+  `);
+}
+
+/* Sc1 : one water, many colours */
+function buildSc1(el){
+  el.style.background='linear-gradient(180deg,#020a14,#06140f)';
+  addStars(el,15,.3);
+  const cl=document.createElement('div');
+  cl.style.cssText='position:absolute;top:12px;left:50%;margin-left:-90px;width:180px;height:40px;border-radius:22px;background:rgba(160,195,235,.2)';
+  el.appendChild(cl);
+  addRain(el,18,50,18,64);
+  addGround(el,24);
+  [[40,60,'#e8607a','#f5d57a',5,9,0],[105,86,'#f5d57a','#c0392b',10,9,.5],[170,72,'#7bb8f0','#f5d57a',6,9,1],
+   [235,92,'#b57be0','#f5d57a',8,10,.3],[300,66,'#ff8a5c','#fff2b0',12,8,.8]]
+   .forEach(([x,h,c,m,n,r,d])=>flowerPlant(el,x,22,h,c,m,n,r,d));
+  svgLayer(el,`
+    <text x="170" y="34" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.7)">مَاءٍ وَاحِدٍ</text>
+    <text x="170" y="185" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.6)">يُسْقَىٰ بِمَاءٍ وَاحِدٍ — Ar-Ra'd : 4</text>
+    <text x="170" y="196" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Même eau, même terre — formes et couleurs infiniment variées</text>
+  `);
+}
+
+/* Sc2 : scent */
+function buildSc2(el){
+  el.style.background='linear-gradient(180deg,#05060f,#0a1020)';
+  addStars(el,25,.5);
+  for(let i=0;i<4;i++){
+    const r=document.createElement('div');
+    r.style.cssText=`position:absolute;left:50%;top:92px;width:60px;height:60px;margin:-30px 0 0 -30px;border:1.5px solid rgba(255,170,190,.45);border-radius:50%;animation:scentRing 4s ease-out infinite ${(i*1).toFixed(1)}s`;
+    el.appendChild(r);
+  }
+  for(let i=0;i<14;i++){
+    const d=document.createElement('div');
+    d.style.cssText=`position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,190,205,.75);left:${25+Math.random()*50}%;top:${25+Math.random()*50}%;animation:drift ${(3+Math.random()*3).toFixed(1)}s ease-in-out infinite ${(Math.random()*3).toFixed(1)}s;--dx:${(Math.random()*30-15).toFixed(0)}px;--dy:${(Math.random()*24-12).toFixed(0)}px`;
+    el.appendChild(d);
+  }
+  svgLayer(el,`
+    <path d="M 170 190 Q 174 150 170 112" stroke="#2d7a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="158" cy="150" rx="12" ry="4.5" fill="#2d7a3a" opacity=".85" transform="rotate(-28 158 150)"/>
+    <ellipse cx="183" cy="138" rx="12" ry="4.5" fill="#38a050" opacity=".8" transform="rotate(26 183 138)"/>
+    ${flowerMarkup(170,92,24,'#e8607a','#f5d57a',10)}
+    ${flowerMarkup(170,92,14,'#f09ab0','#f5d57a',8)}
+    <text x="30" y="40" font-size="9" fill="rgba(255,190,205,.6)" font-family="Lato">Molécules volatiles</text>
+    <text x="30" y="52" font-size="9" fill="rgba(255,190,205,.45)" font-family="Lato">(parfum)</text>
+    <text x="310" y="40" text-anchor="end" font-size="9" fill="rgba(255,190,205,.6)" font-family="Lato">Message chimique</text>
+    <text x="310" y="52" text-anchor="end" font-size="9" fill="rgba(255,190,205,.45)" font-family="Lato">vers les pollinisateurs</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="15" fill="rgba(212,168,67,.7)">الرَّيْحَانُ</text>
+    <text x="170" y="198" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Ar-Rahman : 12 — وَالْحَبُّ ذُو الْعَصْفِ وَالرَّيْحَانُ</text>
+  `);
+}
+
+/* Sc3 : bee, pollination, honeycomb */
+function buildSc3(el){
+  el.style.background='linear-gradient(180deg,#05060f,#0a140f)';
+  addStars(el,15,.35);
+  addGround(el,22);
+  flowerPlant(el,70,20,100,'#f5d57a','#c0392b',10,12,0);
+  flowerPlant(el,128,20,70,'#b57be0','#f5d57a',6,10,.6);
+  // pollen dots
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.style.cssText=`position:absolute;width:3px;height:3px;border-radius:50%;background:#f5c842;left:${14+Math.random()*30}%;top:${22+Math.random()*30}%;animation:drift ${(2.5+Math.random()*2.5).toFixed(1)}s ease-in-out infinite ${(Math.random()*2).toFixed(1)}s;--dx:${(Math.random()*26-8).toFixed(0)}px;--dy:${(Math.random()*18-9).toFixed(0)}px`;
+    el.appendChild(d);
+  }
+  // bee flying around flowers
+  const bee=document.createElement('div');
+  bee.style.cssText='position:absolute;left:62px;top:52px;animation:beeCircle 6s ease-in-out infinite';
+  bee.innerHTML='<svg width="28" height="20" viewBox="0 0 22 16"><ellipse cx="11" cy="9" rx="7" ry="4.5" fill="#e8b830"/><rect x="8" y="5" width="2" height="8" fill="#2a1a05" opacity=".7"/><rect x="12" y="5" width="2" height="8" fill="#2a1a05" opacity=".7"/><ellipse class="wingflap" cx="9" cy="4" rx="4" ry="2.5" fill="rgba(220,235,255,.65)"/><ellipse class="wingflap" cx="14" cy="4" rx="4" ry="2.5" fill="rgba(220,235,255,.65)"/></svg>';
+  el.appendChild(bee);
+  // honeycomb
+  const cols=['#d9962b','#f0d98a','#e3b043','#8a4f1a','#f5e6a8','#c9831f','#a8631a'];
+  const r=13, cx=262, cy=88, dist=r*Math.sqrt(3);
+  const hexPts=(x,y)=>Array.from({length:6},(_,i)=>{const a=(60*i-30)*Math.PI/180;return `${(x+r*Math.cos(a)).toFixed(1)},${(y+r*Math.sin(a)).toFixed(1)}`;}).join(' ');
+  let hex=`<polygon points="${hexPts(cx,cy)}" fill="${cols[0]}" opacity=".85" stroke="rgba(60,35,10,.6)" stroke-width="1.5"/>`;
+  for(let i=0;i<6;i++){
+    const a=(60*i)*Math.PI/180;
+    hex+=`<polygon points="${hexPts(cx+dist*Math.cos(a),cy+dist*Math.sin(a))}" fill="${cols[i+1]}" opacity=".85" stroke="rgba(60,35,10,.6)" stroke-width="1.5"/>`;
+  }
+  svgLayer(el,`
+    ${hex}
+    <text x="262" y="142" text-anchor="middle" font-size="9" fill="rgba(240,200,120,.65)" font-family="Lato">Miel : couleurs variées</text>
+    <text x="262" y="153" text-anchor="middle" font-size="8" fill="rgba(240,200,120,.45)" font-family="Lato">selon les fleurs butinées</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.7)">شَرَابٌ مُّخْتَلِفٌ أَلْوَانُهُ</text>
+    <text x="170" y="196" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">An-Nahl : 69 — Verbes au féminin : les butineuses sont des femelles</text>
+  `);
+}
+
+/* Sc4 : seed splitting */
+function buildSc4(el){
+  el.style.background='linear-gradient(180deg,#020a14,#06140f)';
+  addStars(el,18,.35);
+  addRain(el,8,10,20,60);
+  svgLayer(el,`
+    <defs><linearGradient id="soil4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(85,58,30,.9)"/><stop offset="100%" stop-color="rgba(45,28,12,.95)"/></linearGradient></defs>
+    <rect x="0" y="118" width="340" height="82" fill="url(#soil4)"/>
+    <line x1="0" y1="118" x2="340" y2="118" stroke="rgba(212,168,67,.25)" stroke-width="1"/>
+    <!-- stage 1 : seed -->
+    <ellipse cx="55" cy="150" rx="10" ry="6.5" fill="#8b5a2b" stroke="rgba(212,168,67,.35)" stroke-width="1"/>
+    <text x="55" y="178" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.65)">حَبّ</text>
+    <text x="55" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">Graine en attente</text>
+    <!-- arrow -->
+    <text x="112" y="154" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.45)">→</text>
+    <!-- stage 2 : split -->
+    <ellipse cx="164" cy="148" rx="8" ry="6" fill="#8b5a2b" transform="rotate(-18 164 148)"/>
+    <ellipse cx="177" cy="150" rx="8" ry="6" fill="#7a4d22" transform="rotate(18 177 150)"/>
+    <path d="M 170 152 Q 168 165 172 176" stroke="#d9c58a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M 170 146 Q 172 134 170 124" stroke="#7bc27d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text x="170" y="190" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.65)">فَالِقُ الْحَبِّ</text>
+    <text x="228" y="154" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.45)">→</text>
+    <!-- stage 3 : sprout -->
+    <path d="M 285 168 Q 280 178 274 186 M 285 168 Q 289 178 296 187 M 285 168 L 285 182" stroke="#d9c58a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M 285 168 Q 287 128 285 96" stroke="#38a050" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="274" cy="112" rx="11" ry="4.5" fill="#38a050" opacity=".9" transform="rotate(-30 274 112)"/>
+    <ellipse cx="297" cy="104" rx="11" ry="4.5" fill="#2d7a3a" opacity=".9" transform="rotate(28 297 104)"/>
+    <ellipse cx="285" cy="90" rx="5" ry="8" fill="#e8607a" opacity=".9"/>
+    <text x="285" y="64" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.45)" font-family="Lato">Pousse → fleur</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.7)">فَالِقُ الْحَبِّ وَالنَّوَىٰ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-An'am : 95 — Il fait sortir le vivant du mort</text>
+    <text x="75" y="100" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.55)" font-family="Lato">Graine de palmier</text>
+    <text x="75" y="111" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.55)" font-family="Lato">germée après ~2 000 ans</text>
+  `);
+}
+
+/* Sc5 : life cycle of a flower */
+function buildSc5(el){
+  el.style.background='linear-gradient(180deg,#05060f,#0a1410)';
+  addStars(el,22,.45);
+  addGround(el,28);
+  for(let i=0;i<7;i++){
+    const p=document.createElement('div');p.className='petal-fall';
+    const sz=Math.random()*6+5;
+    p.style.cssText=`width:${sz}px;height:${sz}px;background:rgba(255,170,190,.7);top:20px;left:${58+Math.random()*34}%;--pf:${(5+Math.random()*4).toFixed(1)}s;--pfd:${(Math.random()*5).toFixed(1)}s;--pr:${(Math.random()*360).toFixed(0)}deg;--px:${(Math.random()*30-10).toFixed(0)}px`;
+    el.appendChild(p);
+  }
+  svgLayer(el,`
+    <!-- stage 1 : bud -->
+    <path d="M 50 172 Q 52 140 50 112" stroke="#2d7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="104" rx="6" ry="9.5" fill="#e8607a" opacity=".9"/>
+    <path d="M 44 112 Q 50 118 56 112" stroke="#38a050" stroke-width="2" fill="none"/>
+    <text x="50" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.55)" font-family="Lato">Bouton</text>
+    <!-- stage 2 : opening -->
+    <path d="M 125 172 Q 127 135 125 102" stroke="#2d7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${flowerMarkup(125,92,6.5,'#e8607a','#f5d57a',6)}
+    <text x="125" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.55)" font-family="Lato">Éclosion</text>
+    <!-- stage 3 : full bloom -->
+    <path d="M 205 172 Q 207 130 205 94" stroke="#2d7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${flowerMarkup(205,78,13,'#e8607a','#f5d57a',10)}
+    <text x="205" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.55)" font-family="Lato">Splendeur (زَهْرَة)</text>
+    <!-- stage 4 : withering -->
+    <path d="M 285 172 Q 288 130 306 112" stroke="#6b7a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${flowerMarkup(310,122,8,'#a07050','#7a5a30',8)}
+    <ellipse cx="270" cy="170" rx="5" ry="2.5" fill="#a07050" opacity=".7"/>
+    <ellipse cx="296" cy="172" rx="5" ry="2.5" fill="#a07050" opacity=".6"/>
+    <circle cx="283" cy="171" r="1.6" fill="#7a5a30"/><circle cx="289" cy="173" r="1.6" fill="#7a5a30"/>
+    <text x="285" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.55)" font-family="Lato">Flétrissure → graines</text>
+    <!-- arrows -->
+    <text x="88" y="140" text-anchor="middle" font-size="12" fill="rgba(212,168,67,.4)">→</text>
+    <text x="165" y="140" text-anchor="middle" font-size="12" fill="rgba(212,168,67,.4)">→</text>
+    <text x="245" y="140" text-anchor="middle" font-size="12" fill="rgba(212,168,67,.4)">→</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.7)">وَرِزْقُ رَبِّكَ خَيْرٌ وَأَبْقَىٰ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Ta-Ha : 131 — La subsistance de ton Seigneur est meilleure et plus durable</text>
+  `);
+}
+
+const sceneFns=[buildSc0,buildSc1,buildSc2,buildSc3,buildSc4,buildSc5];
+sceneFns.forEach((fn,i)=>fn(document.getElementById('sc'+i)));
+
+/* ══ SLIDE DOTS ══ */
+const NSLIDES=6;
+const dotsEl=document.getElementById('slide-dots');
+for(let i=0;i<NSLIDES;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=(()=>{const n=i;return()=>goSlide(n);})();
+  dotsEl.appendChild(d);
+}
+let curSlide=0;
+function goSlide(n){
+  document.getElementById('sl-'+curSlide).classList.remove('active');
+  curSlide=n;
+  document.getElementById('sl-'+n).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>{ d.className='dot'+(i===n?' active':i<n?' done':''); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ QUIZ ══ */
+const Q=[
+  {
+    icon:'🌸',
+    q:"Comment Allah qualifie-t-Il les jardins qu'Il fait pousser avec l'eau du ciel dans An-Naml : 60 ?",
+    opts:["Des jardins éternels","Des jardins pleins de beauté (bahja)","Des jardins interdits aux hommes","Des jardins sans eau"],
+    ans:1,
+    fb:"Allah parle de « حَدَائِقَ ذَاتَ بَهْجَةٍ » : des jardins pleins de beauté, de joie et d'éclat. Le jardinier peut semer et arroser, mais la vie qui jaillit de la graine reste un don d'Allah.",
+    ayah:"« Des jardins pleins de beauté, dont vous n'auriez pu faire pousser les arbres. » — An-Naml : 60"
+  },
+  {
+    icon:'💧',
+    q:"Selon Ar-Ra'd : 4, qu'ont en commun ces cultures voisines qui pourtant diffèrent par leur goût ?",
+    opts:["Elles sont arrosées d'une même eau","Elles poussent toutes la nuit","Elles ont toutes la même couleur","Elles n'ont pas besoin de soleil"],
+    ans:0,
+    fb:"Le verset dit que ces cultures sont arrosées d'une même eau, et pourtant Allah favorise certaines sur d'autres quant au goût. Cette diversité née d'une même source est présentée comme un signe pour des gens qui raisonnent.",
+    ayah:"« Tout cela est arrosé d'une même eau, et Nous favorisons certains sur d'autres quant au goût. » — Ar-Ra'd : 4"
+  },
+  {
+    icon:'🐝',
+    q:"Quelle proportion approximative des principales cultures vivrières dépend, au moins en partie, des pollinisateurs ?",
+    opts:["Environ 10 %","Environ 25 %","Environ 75 %","100 %"],
+    ans:2,
+    fb:"Environ 75 % des principales cultures vivrières dépendent, au moins en partie, des pollinisateurs comme les abeilles. Sans le travail discret de ces insectes, une grande partie de notre alimentation serait menacée.",
+    ayah:"« Puis mangez de toute espèce de fruits, et suivez les sentiers de votre Seigneur. » — An-Nahl : 69"
+  },
+  {
+    icon:'🌹',
+    q:"Dans Ar-Rahman : 12, que désigne le mot ar-rayhân selon de nombreux commentateurs ?",
+    opts:["Les montagnes","Les plantes aromatiques et parfumées","Les rivières","Les étoiles"],
+    ans:1,
+    fb:"Ar-rayhân est compris par de nombreux commentateurs comme les plantes aromatiques et parfumées (certains y voient aussi la subsistance). Le parfum des fleurs est un bienfait que l'on perçoit sans le voir.",
+    ayah:"« Et le grain dans sa balle, et la plante parfumée. » — Ar-Rahman : 12"
+  },
+  {
+    icon:'👑',
+    q:"Quelle particularité grammaticale remarque-t-on dans les ordres adressés à l'abeille (An-Nahl : 68-69) ?",
+    opts:["Ils sont au pluriel","Ils sont au féminin — or les butineuses sont des femelles","Ils sont à la forme négative","Ils sont adressés aux hommes"],
+    ans:1,
+    fb:"Les verbes (اتَّخِذِي، كُلِي، فَاسْلُكِي) sont conjugués au féminin. Or les abeilles qui butinent sont des ouvrières, c'est-à-dire des femelles. Une précision remarquable que l'on observe encore aujourd'hui dans la ruche.",
+    ayah:"« Ton Seigneur a révélé à l'abeille : prends pour demeures des montagnes, des arbres et de ce que les gens construisent. » — An-Nahl : 68"
+  },
+  {
+    icon:'🌱',
+    q:"Que signifie « فَالِقُ الْحَبِّ وَالنَّوَىٰ » (Al-An'am : 95) ?",
+    opts:["Celui qui sème les graines","Celui qui fend le grain et le noyau","Celui qui garde les récoltes","Celui qui compte les fruits"],
+    ans:1,
+    fb:"« Fâliq » vient du verbe « fendre » : Allah est Celui qui fend le grain et le noyau pour en faire sortir la plante. C'est Lui qui fait sortir le vivant du mort — un événement que l'on observe chaque printemps.",
+    ayah:"« Allah est Celui qui fend le grain et le noyau. Il fait sortir le vivant du mort. » — Al-An'am : 95"
+  },
+  {
+    icon:'⏳',
+    q:"Quel âge avait approximativement la graine de palmier-dattier surnommée « Mathusalem » qui a germé en 2005 ?",
+    opts:["Environ 20 ans","Environ 200 ans","Environ 2 000 ans","Environ 20 000 ans"],
+    ans:2,
+    fb:"Cette graine, retrouvée à Massada, avait environ 2 000 ans lorsqu'elle a germé. Sans être une preuve religieuse, c'est un émerveillement : Allah a placé dans la graine une puissance de vie capable de traverser les siècles.",
+    ayah:"« Il fait sortir le vivant du mort. » — Al-An'am : 95"
+  },
+  {
+    icon:'🌼',
+    q:"À quoi le Coran compare-t-il la vie d'ici-bas dans Al-Kahf : 45 ?",
+    opts:["À une montagne qui ne bouge pas","À une eau qui fait pousser la végétation, devenue ensuite paille sèche dispersée par les vents","À un feu qui ne s'éteint jamais","À une pierre précieuse"],
+    ans:1,
+    fb:"La vie d'ici-bas est comparée à une eau qui fait pousser la végétation, laquelle devient ensuite une paille sèche que dispersent les vents. Le mot « zahra » (fleur, splendeur, resplendissante) désigne dans Ta-Ha : 131 la beauté passagère de ce monde — alors que la subsistance d'Allah est meilleure et plus durable.",
+    ayah:"« La végétation de la terre s'en mêle, puis elle devient une paille sèche que dispersent les vents. » — Al-Kahf : 45"
+  }
+];
+
+let cur=0,score=0,answered=false;
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderQ(){
+  answered=false;
+  const q=Q[cur];
+  document.getElementById('q-icon').textContent=q.icon;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('q-count').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('qprog').style.width=`${(cur/Q.length)*100}%`;
+  const opts=document.getElementById('options');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>pick(i);opts.appendChild(b);
+  });
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const q=Q[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+  if(i!==q.ans)document.querySelectorAll('.opt')[i].classList.add('wrong');
+  else score++;
+  document.getElementById('fb-text').textContent=q.fb;
+  document.getElementById('fb-ayah').textContent=q.ayah;
+  document.getElementById('fb-box').style.display='block';
+  document.getElementById('qnext').style.display='block';
+  document.getElementById('score-pill').textContent=`⭐ ${score}`;
+}
+document.getElementById('qnext').onclick=()=>{ cur++;if(cur>=Q.length)showEnd();else renderQ(); };
+function showEnd(){
+  document.getElementById('q-card').style.display='none';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='none';
+  const pct=score/Q.length;
+  let badge,title,msg;
+  if(pct===1){ badge='🌟';title='Exceptionnel — بارك الله فيك';msg="Tu as répondu correctement à toutes les questions ! La prochaine fois que tu croises une fleur, arrête-toi un instant : son parfum, ses couleurs et sa graine sont autant de signes d'Allah. Remercie-Le pour cette beauté offerte."; }
+  else if(pct>=.625){ badge='🌸';title='Très bien — أحسنت';msg="Tu connais bien les signes d'Allah dans les fleurs. Relis les leçons sur l'abeille et la graine qui se fend — de belles occasions de méditer sur Sa puissance."; }
+  else { badge='🌱';title='Bon début — استمر في التعلم';msg="Chaque fleur est une invitation à réfléchir. Reprends les leçons, puis observe une fleur de près : sa forme, son parfum, les insectes qui la visitent — tout cela a été disposé par Allah."; }
+  document.getElementById('end-badge').textContent=badge;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-big').textContent=score;
+  document.getElementById('end-msg').textContent=msg;
+  document.getElementById('end-screen').style.display='block';
+  document.getElementById('qprog').style.width='100%';
+}
+function restartQuiz(){
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+}
+function reviewIntro(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  goSlide(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
