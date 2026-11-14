@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Graines — Un Signe de la Création d'Allah</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #030d1a;
+  --gold: #d4a843;
+  --gold-light: #f5d57a;
+  --silver-dim: #7a9bbf;
+  --white: #eef3ff;
+  --text: #d8e8ff;
+  --text-dim: #7a9bbf;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--night); color:var(--text); font-family:'Lato',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ══ HEADER ══ */
+#sky-header {
+  position:relative; width:100%; height:240px; overflow:hidden;
+  background:linear-gradient(180deg,#02060f 0%,#08111e 38%,#13170e 72%,#1c1a0a 100%);
+}
+.hstar { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--dur,3s) ease-in-out infinite var(--del,0s); }
+@keyframes twinkle { 0%,100%{ opacity:var(--op,.6); } 50%{ opacity:.04; } }
+#h-glow { position:absolute; bottom:0; left:0; right:0; height:140px; background:radial-gradient(ellipse at 50% 100%,rgba(212,168,67,.18),transparent 70%); }
+.sway { animation:swayK 5s ease-in-out infinite; }
+@keyframes swayK { 0%,100%{ transform:rotate(calc(var(--sw,2deg) * -1)); } 50%{ transform:rotate(var(--sw,2deg)); } }
+.seed-float { position:absolute; animation:seedDrift var(--sd,12s) ease-in-out infinite var(--sdd,0s); opacity:0; }
+@keyframes seedDrift {
+  0%{ transform:translate(0,0) rotate(0deg); opacity:0; }
+  12%{ opacity:.9; }
+  85%{ opacity:.7; }
+  100%{ transform:translate(var(--dx,60px),-190px) rotate(var(--rot,40deg)); opacity:0; }
+}
+
+#sky-label {
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; z-index:5; padding:10px 30px;
+  background:radial-gradient(ellipse at center,rgba(3,13,26,.8) 0%,rgba(3,13,26,.5) 55%,transparent 100%);
+}
+#sky-label h1 { font-family:'Scheherazade New',serif; font-size:24px; color:var(--gold-light); text-shadow:0 0 20px rgba(212,168,67,.5); }
+#sky-label p { font-size:11px; color:var(--silver-dim); letter-spacing:2.5px; text-transform:uppercase; margin-top:3px; }
+
+/* ══ SCREENS ══ */
+#app { display:flex; flex-direction:column; min-height:100vh; }
+.screen { display:none; flex:1; }
+.screen.active { display:block; }
+
+/* ══ INTRO ══ */
+#intro-wrap { max-width:700px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#skip-intro { text-align:right; margin-bottom:1rem; }
+#skip-intro button { background:none; border:none; color:var(--text-dim); font-size:12px; cursor:pointer; letter-spacing:.5px; font-family:'Lato',sans-serif; text-decoration:underline; text-underline-offset:3px; }
+#skip-intro button:hover { color:var(--text); }
+#slide-dots { display:flex; justify-content:center; gap:8px; margin-bottom:2rem; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:background .3s,transform .3s; cursor:pointer; }
+.dot.active { background:var(--gold); transform:scale(1.3); }
+.dot.done { background:rgba(212,168,67,.4); }
+.slide { display:none; animation:slideIn .45s ease; }
+.slide.active { display:block; }
+@keyframes slideIn { from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+
+.scene-canvas {
+  width:100%; height:200px; border-radius:14px; margin-bottom:1.4rem;
+  overflow:hidden; position:relative; border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,#020a14,#0d120a);
+}
+
+/* ══ SCENE ANIMATIONS ══ */
+@keyframes shimmer { 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+@keyframes fallRain { from{ transform:translateY(0); opacity:0; } 15%{ opacity:1; } to{ transform:translateY(110px); opacity:0; } }
+@keyframes shootGrow { 0%{ transform:scaleY(.3); } 100%{ transform:scaleY(1); } }
+@keyframes bloom { 0%{ transform:scale(.25); opacity:.35; } 45%{ transform:scale(1); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+@keyframes drift { 0%,100%{ transform:translate(0,0); opacity:.3; } 50%{ transform:translate(var(--dx,10px),var(--dy,-12px)); opacity:.9; } }
+.grow { animation:shootGrow 4s ease-in-out infinite alternate; }
+.shim { animation:shimmer 3.2s ease-in-out infinite; }
+
+/* ── TEXT / LAYOUT ── */
+.slide-num { font-size:11px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:.5rem; font-weight:700; }
+.slide h2 { font-family:'Scheherazade New',serif; font-size:22px; color:var(--gold-light); line-height:1.4; margin-bottom:.75rem; text-shadow:0 0 16px rgba(212,168,67,.3); }
+.slide-body { font-size:14.5px; line-height:1.75; color:var(--text); margin-bottom:1.1rem; }
+.ayah-box { background:rgba(212,168,67,.07); border-left:3px solid var(--gold); border-radius:0 10px 10px 0; padding:.85rem 1rem; margin-bottom:1.3rem; }
+.ayah-ar { font-family:'Scheherazade New',serif; font-size:17px; color:var(--gold); line-height:1.8; display:block; margin-bottom:.3rem; }
+.ayah-fr { font-size:13px; color:var(--silver-dim); font-style:italic; line-height:1.5; }
+.key-fact { display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:.85rem 1rem; margin-bottom:.75rem; }
+.key-fact-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.key-fact p { font-size:13.5px; line-height:1.6; color:var(--text); }
+.key-fact p strong { color:var(--gold-light); font-weight:700; }
+.slide-nav { display:flex; gap:10px; margin-top:1.5rem; }
+.btn-prev,.btn-next,.btn-quiz { padding:11px 24px; border-radius:10px; font-size:14px; font-family:'Lato',sans-serif; cursor:pointer; font-weight:700; letter-spacing:.3px; transition:background .2s,border-color .2s,transform .1s; }
+.btn-prev { background:transparent; border:1px solid rgba(255,255,255,.15); color:var(--text-dim); }
+.btn-prev:hover { background:rgba(255,255,255,.05); }
+.btn-next { flex:1; background:linear-gradient(135deg,rgba(212,168,67,.22),rgba(212,168,67,.1)); border:1px solid rgba(212,168,67,.5); color:var(--gold-light); }
+.btn-next:hover { background:linear-gradient(135deg,rgba(212,168,67,.35),rgba(212,168,67,.18)); border-color:rgba(212,168,67,.75); }
+.btn-quiz { flex:1; background:linear-gradient(135deg,rgba(58,173,114,.25),rgba(58,173,114,.1)); border:1px solid rgba(58,173,114,.5); color:#7de0b0; }
+.btn-quiz:hover { background:linear-gradient(135deg,rgba(58,173,114,.38),rgba(58,173,114,.2)); border-color:rgba(58,173,114,.75); }
+.btn-prev:active,.btn-next:active,.btn-quiz:active { transform:scale(.97); }
+
+/* ══ QUIZ ══ */
+#quiz-wrap { max-width:680px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.4rem; }
+.score-pill { background:rgba(212,168,67,.13); border:1px solid rgba(212,168,67,.35); border-radius:20px; padding:5px 16px; font-size:13px; color:var(--gold); font-weight:700; }
+.prog-wrap { flex:1; margin:0 14px; height:4px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+#qprog { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:4px; transition:width .5s ease; width:0%; }
+.q-count { font-size:13px; color:var(--text-dim); white-space:nowrap; }
+#q-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:1.75rem; margin-bottom:1.2rem; }
+#q-icon { width:36px;height:36px;border-radius:10px;background:rgba(212,168,67,.14);border:1px solid rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:1rem; }
+#q-text { font-size:15.5px;line-height:1.65;color:var(--white);margin-bottom:1.4rem; }
+#options { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.opt { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--text); font-family:'Lato',sans-serif; cursor:pointer; text-align:left; line-height:1.4; transition:background .17s,border-color .17s,transform .1s; }
+.opt:hover:not(:disabled) { background:rgba(212,168,67,.1);border-color:rgba(212,168,67,.4);transform:translateY(-1px); }
+.opt:active:not(:disabled) { transform:scale(.98); }
+.opt.correct { background:rgba(58,173,114,.18);border-color:rgba(58,173,114,.6);color:#7de0b0; }
+.opt.wrong   { background:rgba(224,82,82,.15); border-color:rgba(224,82,82,.5);color:#f5a0a0; }
+.opt:disabled { cursor:default; }
+#fb-box { background:rgba(212,168,67,.07); border:1px solid rgba(212,168,67,.2); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.2rem; display:none; animation:fadeUp .35s ease; }
+#fb-text { font-size:14px;line-height:1.7;color:var(--text);margin-bottom:.7rem; }
+#fb-ayah { font-family:'Scheherazade New',serif; font-size:15px; color:var(--gold); border-left:2px solid var(--gold); padding-left:12px; line-height:1.7; }
+#qnext { width:100%; padding:13px; background:linear-gradient(135deg,rgba(212,168,67,.2),rgba(212,168,67,.08)); border:1px solid rgba(212,168,67,.45); border-radius:10px; color:var(--gold-light); font-family:'Lato',sans-serif; font-size:15px; font-weight:700; cursor:pointer; display:none; letter-spacing:.4px; transition:background .2s,border-color .2s; }
+#qnext:hover { background:linear-gradient(135deg,rgba(212,168,67,.32),rgba(212,168,67,.16));border-color:rgba(212,168,67,.7); }
+#end-screen { display:none;text-align:center;padding:2.5rem 1rem;animation:fadeUp .5s ease; }
+#end-badge { width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.2),rgba(212,168,67,.04));border:2px solid rgba(212,168,67,.5);margin:0 auto 1.4rem;display:flex;align-items:center;justify-content:center;font-size:36px; }
+#end-title { font-family:'Scheherazade New',serif;font-size:22px;color:var(--gold-light);margin-bottom:.5rem; }
+#end-big { font-size:52px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:.4rem; }
+#end-sub { font-size:13px;color:var(--text-dim);margin-bottom:.5rem; }
+#end-msg { font-size:14px;color:var(--text);line-height:1.65;max-width:400px;margin:0 auto 2rem; }
+.end-btns { display:flex;gap:10px;justify-content:center;flex-wrap:wrap; }
+#restart-btn,#review-btn { padding:11px 28px; border-radius:10px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:background .2s,border-color .2s; }
+#restart-btn { background:transparent;border:1px solid rgba(212,168,67,.5);color:var(--gold); }
+#restart-btn:hover { background:rgba(212,168,67,.12);border-color:rgba(212,168,67,.8); }
+#review-btn { background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text-dim); }
+#review-btn:hover { background:rgba(255,255,255,.06); }
+@keyframes fadeUp { from{ opacity:0;transform:translateY(10px); } to{ opacity:1;transform:translateY(0); } }
+@media(max-width:480px){
+  #options{ grid-template-columns:1fr; }
+  .slide h2{ font-size:19px; }
+  #sky-label h1{ font-size:20px; }
+  #sky-label{ padding:8px 14px; }
+  #intro-wrap,#quiz-wrap{ padding:1.4rem 1rem 2.5rem; }
+  .slide-nav{ flex-direction:column; }
+  .btn-prev{ order:2; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HEADER ══ -->
+<div id="sky-header">
+  <div id="hstars"></div>
+  <div id="h-glow"></div>
+  <div id="h-wheat"></div>
+  <div id="h-seeds"></div>
+  <div id="sky-label">
+    <h1>الْحَبُّ — آيَةٌ مِنْ آيَاتِ اللهِ</h1>
+    <p>Les Graines — Un Signe de la Création d'Allah</p>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div id="intro-wrap">
+    <div id="skip-intro"><button onclick="startQuiz()">Passer directement au quiz →</button></div>
+    <div id="slide-dots"></div>
+
+    <!-- SLIDE 0 : La terre fendue -->
+    <div class="slide active" id="sl-0">
+      <div class="scene-canvas" id="sc0"></div>
+      <div class="slide-num">Leçon 1 · 6 leçons</div>
+      <h2>La Terre Fendue — شَقَقْنَا الْأَرْضَ شَقًّا</h2>
+      <p class="slide-body">
+        Allah invite l'homme à <strong style="color:var(--gold-light)">regarder sa nourriture</strong> :
+        l'eau est versée, la terre est fendue, et le grain pousse.
+        Cette « fente », c'est la naissance de la plante : la graine gonfle d'eau,
+        sa racine perce l'enveloppe, puis la tige se fraie un chemin vers la lumière.
+        Un événement discret, qui se répète <strong style="color:var(--gold-light)">sous nos pieds</strong> à chaque printemps.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar"> فَلْيَنظُرِ ٱلْإِنسَٰنُ إِلَىٰ طَعَامِهِۦٓ ۝٢٤ أَنَّا صَبَبْنَا ٱلْمَآءَ صَبًّا ۝٢٥ ثُمَّ شَقَقْنَا ٱلْأَرْضَ شَقًّا ۝٢٦ فَأَنۢبَتْنَا فِيهَا حَبًّا ۝٢٧</span>
+        <span class="ayah-fr">« Que l'homme considère donc sa nourriture : Nous avons versé l'eau en abondance, puis Nous avons fendu la terre, et Nous y avons fait pousser des grains. » — 'Abasa : 24-27</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌱</span>
+        <p>Une graine sèche contient souvent <strong>moins de 10 % d'eau</strong>. Dès qu'elle en absorbe, elle gonfle et se réveille : la <strong>radicule</strong> (future racine) sort en général la première pour ancrer la plante, puis la tige monte vers la lumière.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">💪</span>
+        <p>Des pousses tendres parviennent parfois à <strong>soulever des dalles ou percer l'asphalte</strong>. Pas de moteur, pas de muscle : seulement l'eau et la vie qu'Allah a placées dans la graine.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-next" onclick="goSlide(1)">Suivant → Une Promesse dans Chaque Graine</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 : Anatomie / terre morte -->
+    <div class="slide" id="sl-1">
+      <div class="scene-canvas" id="sc1"></div>
+      <div class="slide-num">Leçon 2 · 6 leçons</div>
+      <h2>Une Promesse dans Chaque Graine — حَبًّا فَمِنْهُ يَأْكُلُونَ</h2>
+      <p class="slide-body">
+        Dans le Coran, Allah fait de la <strong style="color:var(--gold-light)">terre morte qui revit</strong>
+        un signe pour les hommes : de cette terre sortent des grains dont ils se nourrissent.
+        Dans chaque graine, tout est prévu : un petit <strong style="color:var(--gold-light)">embryon</strong> en attente,
+        des <strong style="color:var(--gold-light)">provisions</strong> pour son premier voyage,
+        et une <strong style="color:var(--gold-light)">enveloppe</strong> qui le protège.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَآيَةٌ لَّهُمُ الْأَرْضُ الْمَيْتَةُ أَحْيَيْنَاهَا وَأَخْرَجْنَا مِنْهَا حَبًّا فَمِنْهُ يَأْكُلُونَ ﴾</span>
+        <span class="ayah-fr">« Et la terre morte est pour eux un signe : Nous lui avons redonné la vie et en avons fait sortir des grains, dont ils mangent. » — Ya-Sin : 33</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🫘</span>
+        <p>Une graine, c'est un <strong>voyageur équipé</strong> : l'embryon (la future plante), les réserves (amidon, protéines, huiles) et le « manteau » qui le protège du froid, de la sécheresse et des insectes.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌾</span>
+        <p>Les graines des céréales — blé, riz, maïs — fournissent <strong>près de la moitié des calories</strong> consommées dans le monde. Une grande partie de l'humanité mange chaque jour le contenu de graines minuscules.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(0)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(2)">Suivant → Sept Épis, Cent Grains</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : Sept épis -->
+    <div class="slide" id="sl-2">
+      <div class="scene-canvas" id="sc2"></div>
+      <div class="slide-num">Leçon 3 · 6 leçons</div>
+      <h2>Sept Épis, Cent Grains — سَبْعَ سَنَابِلَ</h2>
+      <p class="slide-body">
+        Pour illustrer la <strong style="color:var(--gold-light)">multiplication de la récompense</strong>
+        de celui qui dépense dans le sentier d'Allah, on trouve dans le Coran l'image d'un seul grain :
+        il produit sept épis, et chaque épi contient cent grains.
+        C'est une parabole : une chose minuscule, confiée à la terre, peut devenir
+        une récolte immense <strong style="color:var(--gold-light)">par la grâce d'Allah</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar"> مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍ مِّا۟ئَةُ حَبَّةٍ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ ۝٢٦١ </span>
+        <span class="ayah-fr">« Ceux qui dépensent leurs biens dans le sentier d’Allah ressemblent à un grain d’où naissent sept épis, à cent grains l’épi. Et Allah multiplie la récompense à qui Il veut et la grâce d’Allah est immense, et Il est Omniscient. » — Al-Baqara : 261</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌾</span>
+        <p>La nature illustre cette image : un grain de blé peut donner <strong>plusieurs tiges portant chacune un épi</strong> (le « tallage »), et un seul épi de maïs porte souvent <strong>500 grains ou plus</strong>.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">📖</span>
+        <p>Le Prophète ﷺ a dit qu'Allah inscrit une bonne action <strong>de dix fois jusqu'à sept cents fois, et bien davantage</strong>. (Rapporté par Al-Bukhari et Muslim)</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(1)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(3)">Suivant → Pas un Grain Qu'Il Ignore</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : Chaque graine connue -->
+    <div class="slide" id="sl-3">
+      <div class="scene-canvas" id="sc3"></div>
+      <div class="slide-num">Leçon 4 · 6 leçons</div>
+      <h2>Pas un Grain Qu'Allah Ignore — حَبَّةٍ فِي ظُلُمَاتِ الْأَرْضِ</h2>
+      <p class="slide-body">
+        Le Coran affirme qu'<strong style="color:var(--gold-light)">aucune feuille ne tombe</strong>
+        et qu'aucune graine, cachée dans les ténèbres de la terre, n'échappe à la science d'Allah.
+        Or les graines vont du minuscule à l'énorme, et la plupart sont cachées sous nos pieds,
+        hors de notre vue. Tout cela est <strong style="color:var(--gold-light)">connu et décrété</strong> par Lui.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَمَا تَسْقُطُ مِن وَرَقَةٍ إِلَّا يَعْلَمُهَا وَلَا حَبَّةٍ فِي ظُلُمَاتِ الْأَرْضِ ﴾</span>
+        <span class="ayah-fr">« Il ne tombe pas une feuille sans qu'Il le sache, ni une graine dans les ténèbres de la terre. » — Al-An'am : 59</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">📏</span>
+        <p> Dans la sourate Luqman verset 16, l'exemple pris est <strong>مِثْقَالَ حَبَّةٍ مِّنْ خَرْدَلٍ</strong> — « le poids d'un grain de moutarde », l'image du minuscule. Les plus petites graines connues sont : les graines d'<strong>orchidées</strong>, fines comme de la poussière (≈ 0,1 mm). La plus grosse : le <strong>coco de mer</strong>, jusqu'à 15 à 20 kg.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🕳️</span>
+        <p>Le sol cache une véritable <strong>banque de graines</strong> : des centaines, parfois des milliers par mètre carré, en attente de la pluie ou de la lumière. Personne ne les connaît une à une — Allah est le Connaisseur de toute chose.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(2)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(4)">Suivant → Conserver le Grain</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 : Yusuf -->
+    <div class="slide" id="sl-4">
+      <div class="scene-canvas" id="sc4"></div>
+      <div class="slide-num">Leçon 5 · 6 leçons</div>
+      <h2>Conserver le Grain dans son Épi — فَذَرُوهُ فِي سُنبُلِهِ</h2>
+      <p class="slide-body">
+        Dans l'histoire de Yusuf علیه‌السلام, le grain devient une affaire de <strong style="color:var(--gold-light)">sagesse</strong> :
+        face à des années d'abondance suivies de disette, il conseille de semer comme d'habitude,
+        de laisser la récolte <strong style="color:var(--gold-light)">dans son épi</strong>
+        et de n'en manger qu'un peu. Prévoir, sans jamais cesser de compter sur Allah.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ قَالَ تَزْرَعُونَ سَبْعَ سِنِينَ دَأَبًا فَمَا حَصَدتُّمْ فَذَرُوهُ فِي سُنبُلِهِ إِلَّا قَلِيلًا مِّمَّا تَأْكُلُونَ ﴾</span>
+        <span class="ayah-fr">« Vous sèmerez sept années consécutives ; ce que vous aurez moissonné, laissez-le en épi, sauf un peu dont vous consommerez. » — Yusuf : 47</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🏚️</span>
+        <p>Des commentateurs rapportent que laisser le grain dans son épi sert à <strong>mieux le conserver</strong>. De fait, un grain gardé dans son enveloppe (comme le <strong>riz paddy</strong>) se conserve en général mieux qu'un grain décortiqué.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🏔️</span>
+        <p>Aujourd'hui, la réserve mondiale de semences de <strong>Svalbard</strong>, creusée dans une montagne de Norvège, abrite <strong>plus d'un million d'échantillons</strong> de semences. Une prévoyance moderne — qui ne dispense pas de s'en remettre à Allah (<em>tawakkul</em>).</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(3)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(5)">Suivant → Terre Fertile, Cœur Réceptif</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 : Terre fertile -->
+    <div class="slide" id="sl-5">
+      <div class="scene-canvas" id="sc5"></div>
+      <div class="slide-num">Leçon 6 · 6 leçons</div>
+      <h2>Terre Fertile, Cœur Réceptif — الْبَلَدُ الطَّيِّبُ</h2>
+      <p class="slide-body">
+        Une même pluie tombe sur toutes les terres, mais elles n'y répondent pas toutes de la même façon.
+        De nombreux commentateurs voient dans ce verset une <strong style="color:var(--gold-light)">parabole des cœurs</strong> :
+        face à la même guidance, certains la reçoivent et portent des fruits.
+        Le Prophète ﷺ a lui-même comparé la guidance à une <strong style="color:var(--gold-light)">pluie abondante</strong> tombée sur différentes terres.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَالْبَلَدُ الطَّيِّبُ يَخْرُجُ نَبَاتُهُ بِإِذْنِ رَبِّهِ ۖ وَالَّذِي خَبُثَ لَا يَخْرُجُ إِلَّا نَكِدًا ﴾</span>
+        <span class="ayah-fr">« Quant à la bonne terre, sa végétation pousse avec la permission de son Seigneur ; et celle qui est mauvaise ne produit qu'avec parcimonie. » — Al-A'raf : 58</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌧️</span>
+        <p>D’après Abou Moussa El-Ash‘ari (qu’Allah l’agrée), le Messager d’Allah ﷺ a dit : L’exemple de ce avec quoi Allah m’a envoyé, la guidée et la science, est semblable à une pluie abondante qui atteint une terre : <strong>une partie de cette terre est bonne et fertile,</strong> reçoit l’eau et fait pousser une végétation et une herbe abondantes ; <strong>une autre partie, stérile en apparence,</strong> retient l’eau dont Allah fait profiter les gens : ils en boivent, en abreuvent leurs bêtes et irriguent leurs cultures ; <strong>et une autre encore qui n’est qu’un terrain plat et aride,</strong> qui ne retient pas l’eau, et ne fait pousser aucune végétation. Tel est l’exemple de celui qui comprend la religion d’Allah et tire profit de ce avec quoi Allah m’a envoyé : il apprend et enseigne. Et telle est aussi l’image de celui qui n’y accorde aucune considération et n’accepte pas la guidée d’Allah avec laquelle j’ai été envoyé.(Hadith unanimement reconnu authentique
+
+)</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🤲</span>
+        <p>Une invitation à la méditation : <strong>quelle terre veux-tu être ?</strong> Recevoir la science avec ouverture, la mettre en pratique, et la transmettre pour que d'autres en profitent. <strong>Médite sur la miséricorde d'Allah.</strong></p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(4)">← Précédent</button>
+        <button class="btn-quiz" onclick="startQuiz()">🎯 Tester mes connaissances →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" class="screen">
+  <div id="quiz-wrap">
+    <div id="quiz-header">
+      <div class="score-pill" id="score-pill">⭐ 0</div>
+      <div class="prog-wrap"><div id="qprog"></div></div>
+      <div class="q-count" id="q-count">1 / 8</div>
+    </div>
+    <div id="q-card">
+      <div id="q-icon">🌱</div>
+      <div id="q-text"></div>
+      <div id="options"></div>
+    </div>
+    <div id="fb-box">
+      <div id="fb-text"></div>
+      <div id="fb-ayah"></div>
+    </div>
+    <button id="qnext">Question suivante →</button>
+    <div id="end-screen">
+      <div id="end-badge"></div>
+      <div id="end-title"></div>
+      <div id="end-big"></div>
+      <div id="end-sub">points sur 8</div>
+      <div id="end-msg"></div>
+      <div class="end-btns">
+        <button id="restart-btn" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+        <button id="review-btn" onclick="reviewIntro()">📖 Revoir les leçons</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ══ HELPERS ══ */
+function earMarkup(x,y,len,color){
+  let s='';
+  const n=7;
+  for(let i=0;i<n;i++){
+    const yy=y+i*(len/n);
+    s+=`<ellipse cx="${x-3.2}" cy="${yy}" rx="2" ry="4" fill="${color}" transform="rotate(-25 ${x-3.2} ${yy})"/>`;
+    s+=`<ellipse cx="${x+3.2}" cy="${yy+2}" rx="2" ry="4" fill="${color}" transform="rotate(25 ${x+3.2} ${yy+2})"/>`;
+  }
+  s+=`<ellipse cx="${x}" cy="${y-4}" rx="2" ry="4.5" fill="${color}"/>`;
+  s+=`<line x1="${x}" y1="${y-7}" x2="${x-3}" y2="${y-20}" stroke="${color}" stroke-width=".8"/>`;
+  s+=`<line x1="${x}" y1="${y-7}" x2="${x}" y2="${y-22}" stroke="${color}" stroke-width=".8"/>`;
+  s+=`<line x1="${x}" y1="${y-7}" x2="${x+3}" y2="${y-20}" stroke="${color}" stroke-width=".8"/>`;
+  return s;
+}
+
+function addStars(el,count,maxOp){
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    const z=Math.random()*2+.4;
+    s.style.cssText=`position:absolute;border-radius:50%;background:#fff;width:${z}px;height:${z}px;top:${Math.random()*40}%;left:${Math.random()*100}%;opacity:${(.05+Math.random()*(maxOp||.4)).toFixed(2)};animation:shimmer ${(2+Math.random()*4).toFixed(1)}s ease-in-out infinite ${(Math.random()*4).toFixed(1)}s`;
+    el.appendChild(s);
+  }
+}
+
+function svgLayer(el,inner){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 340 200');svg.setAttribute('width','100%');svg.setAttribute('height','200');
+  svg.style.cssText='position:absolute;inset:0;pointer-events:none';
+  svg.innerHTML=inner;
+  el.appendChild(svg);
+}
+
+function addRain(el,count,fromTop,leftMin,leftSpan){
+  for(let i=0;i<count;i++){
+    const r=document.createElement('div');
+    r.style.cssText=`position:absolute;width:1.5px;height:12px;border-radius:2px;background:linear-gradient(to bottom,transparent,rgba(110,185,255,.7));top:${fromTop}px;left:${leftMin+Math.random()*leftSpan}%;animation:fallRain ${(.8+Math.random()*.6).toFixed(2)}s linear infinite ${(Math.random()*2).toFixed(2)}s`;
+    el.appendChild(r);
+  }
+}
+
+/* ══ HEADER ══ */
+(function(){
+  const sb=document.getElementById('hstars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='hstar';
+    const z=Math.random()*2+.4;
+    s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*50}%;left:${Math.random()*100}%;--op:${(.1+Math.random()*.55).toFixed(2)};--dur:${(2+Math.random()*5).toFixed(1)}s;--del:${(Math.random()*6).toFixed(1)}s;opacity:${(.1+Math.random()*.55).toFixed(2)}`;
+    sb.appendChild(s);
+  }
+  // wheat field
+  let inner='<rect x="0" y="193" width="700" height="7" fill="rgba(35,30,10,.95)"/>';
+  for(let i=0;i<32;i++){
+    const x=8+i*22+(Math.random()*8-4);
+    const h=70+Math.random()*60;
+    const y0=200-h;
+    const col=i%3===0?'#c9a23e':(i%3===1?'#d9b44a':'#e3c466');
+    inner+=`<g class="sway" style="transform-origin:${x.toFixed(1)}px 200px;--sw:${(1+Math.random()*1.6).toFixed(1)}deg;animation-duration:${(4+Math.random()*3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(2)}s"><path d="M ${x.toFixed(1)} 200 Q ${(x+3).toFixed(1)} ${(200-h/2).toFixed(1)} ${x.toFixed(1)} ${(y0+26).toFixed(1)}" stroke="rgba(135,140,60,.9)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M ${x.toFixed(1)} ${(200-h*0.3).toFixed(1)} q -10 -10 -16 -26" stroke="rgba(120,130,55,.7)" stroke-width="1.6" fill="none" stroke-linecap="round"/>${earMarkup(x.toFixed(1)*1,y0,24,col)}</g>`;
+  }
+  const hw=document.getElementById('h-wheat');
+  hw.style.cssText='position:absolute;bottom:0;left:0;width:100%;height:200px';
+  hw.innerHTML=`<svg width="100%" height="200" viewBox="0 0 700 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;bottom:0;left:0">${inner}</svg>`;
+  // floating seeds
+  const sw=document.getElementById('h-seeds');
+  const seedSVG='<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="13" r="1.8" fill="#d9c58a"/><g stroke="rgba(255,255,255,.75)" stroke-width=".7"><line x1="8" y1="12" x2="8" y2="2"/><line x1="8" y1="12" x2="3" y2="4"/><line x1="8" y1="12" x2="13" y2="4"/><line x1="8" y1="12" x2="1" y2="8"/><line x1="8" y1="12" x2="15" y2="8"/></g></svg>';
+  for(let i=0;i<12;i++){
+    const d=document.createElement('div');d.className='seed-float';
+    d.style.cssText=`left:${5+Math.random()*90}%;bottom:${10+Math.random()*50}px;--sd:${(9+Math.random()*7).toFixed(1)}s;--sdd:${(Math.random()*10).toFixed(1)}s;--dx:${(Math.random()*120-30).toFixed(0)}px;--rot:${(Math.random()*80-20).toFixed(0)}deg`;
+    d.innerHTML=seedSVG;
+    sw.appendChild(d);
+  }
+})();
+
+/* ══ SCENES ══ */
+
+/* Sc0 : seed splitting the earth */
+function buildSc0(el){
+  el.style.background='linear-gradient(180deg,#020a14,#08120e)';
+  addStars(el,16,.35);
+  addRain(el,10,14,25,50);
+  svgLayer(el,`
+    <defs><linearGradient id="soil0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(90,62,32,.95)"/><stop offset="100%" stop-color="rgba(45,28,12,.97)"/></linearGradient></defs>
+    <rect x="0" y="104" width="340" height="96" fill="url(#soil0)"/>
+    <path d="M 128 104 Q 150 92 170 90 Q 190 92 212 104 Z" fill="rgba(105,74,38,.97)"/>
+    <path d="M 152 104 L 146 117 L 152 128" stroke="rgba(25,14,6,.75)" stroke-width="1.4" fill="none"/>
+    <path d="M 190 104 L 197 116 L 191 127" stroke="rgba(25,14,6,.75)" stroke-width="1.4" fill="none"/>
+    <ellipse cx="170" cy="150" rx="11" ry="7" fill="#8b5a2b" stroke="rgba(212,168,67,.4)" stroke-width="1"/>
+    <path d="M 168 156 Q 160 172 166 191" stroke="#e9dcb0" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M 163 170 Q 152 174 146 180 M 165 180 Q 175 184 181 189" stroke="#e9dcb0" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <g class="grow" style="transform-origin:170px 148px">
+      <path d="M 172 144 Q 175 110 170 76" stroke="#7bc27d" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="160" cy="74" rx="9" ry="4" fill="#38a050" transform="rotate(-30 160 74)"/>
+      <ellipse cx="181" cy="72" rx="9" ry="4" fill="#2d7a3a" transform="rotate(28 181 72)"/>
+    </g>
+    <text x="12" y="166" font-size="9" fill="rgba(233,220,176,.75)" font-family="Lato">Radicule</text>
+    <text x="12" y="177" font-size="8" fill="rgba(233,220,176,.55)" font-family="Lato">(la racine sort d'abord)</text>
+    <line x1="72" y1="170" x2="158" y2="180" stroke="rgba(233,220,176,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="328" y="62" text-anchor="end" font-size="9" fill="rgba(123,194,125,.8)" font-family="Lato">Tige</text>
+    <text x="328" y="73" text-anchor="end" font-size="8" fill="rgba(123,194,125,.6)" font-family="Lato">qui soulève la terre</text>
+    <line x1="268" y1="78" x2="186" y2="92" stroke="rgba(123,194,125,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">ثُمَّ شَقَقْنَا الْأَرْضَ شَقًّا</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">'Abasa : 26 — Puis Nous avons fendu la terre</text>
+  `);
+}
+
+/* Sc1 : anatomy of a seed */
+function buildSc1(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0b1008)';
+  addStars(el,14,.3);
+  svgLayer(el,`
+    <ellipse cx="170" cy="112" rx="74" ry="50" fill="#8b5a2b" stroke="rgba(212,168,67,.4)" stroke-width="1.5"/>
+    <ellipse cx="170" cy="112" rx="66" ry="42" fill="#e8d6a8"/>
+    <path d="M 106 112 Q 170 102 234 112" stroke="rgba(160,130,80,.6)" stroke-width="1.5" fill="none"/>
+    <path d="M 120 104 Q 114 116 122 128" stroke="#f4f1e6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M 120 104 Q 128 93 139 97" stroke="#7bc27d" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="shim"><circle cx="124" cy="112" r="14" fill="none" stroke="rgba(123,194,125,.5)" stroke-width="1" stroke-dasharray="3,3"/></g>
+    <text x="12" y="56" font-size="9" fill="rgba(212,168,67,.75)" font-family="Lato">Enveloppe</text>
+    <text x="12" y="67" font-size="8" fill="rgba(212,168,67,.5)" font-family="Lato">(protection)</text>
+    <line x1="62" y1="62" x2="113" y2="84" stroke="rgba(212,168,67,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="328" y="56" text-anchor="end" font-size="9" fill="rgba(240,220,160,.8)" font-family="Lato">Réserves de nourriture</text>
+    <text x="328" y="67" text-anchor="end" font-size="8" fill="rgba(240,220,160,.55)" font-family="Lato">(amidon, protéines, huiles)</text>
+    <line x1="268" y1="73" x2="212" y2="100" stroke="rgba(240,220,160,.35)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="12" y="172" font-size="9" fill="rgba(123,194,125,.85)" font-family="Lato">Embryon</text>
+    <text x="12" y="183" font-size="8" fill="rgba(123,194,125,.6)" font-family="Lato">(la future plante)</text>
+    <line x1="62" y1="166" x2="116" y2="122" stroke="rgba(123,194,125,.4)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">أَحْيَيْنَاهَا وَأَخْرَجْنَا مِنْهَا حَبًّا</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Ya-Sin : 33 — Une graine : embryon + provisions + protection</text>
+  `);
+}
+
+/* Sc2 : seven ears, hundred grains */
+function buildSc2(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0e1209)';
+  addStars(el,14,.3);
+  let ears='';
+  const xs=[160,185,210,235,260,285,310], ys=[78,66,58,54,58,66,78];
+  xs.forEach((x,i)=>{
+    ears+=`<g class="shim" style="animation-delay:${(i*0.3).toFixed(1)}s"><path d="M 235 186 Q ${(235+(x-235)*0.5).toFixed(1)} ${(130).toFixed(1)} ${x} ${ys[i]+26}" stroke="rgba(135,140,60,.9)" stroke-width="2" fill="none" stroke-linecap="round"/>${earMarkup(x,ys[i],24,'#d9b44a')}</g>`;
+  });
+  svgLayer(el,`
+    <rect x="0" y="186" width="340" height="14" fill="rgba(35,30,10,.9)"/>
+    <ellipse cx="50" cy="150" rx="11" ry="7" fill="#d9b44a" stroke="rgba(212,168,67,.4)" stroke-width="1"/>
+    <text x="50" y="172" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">1 grain</text>
+    <text x="104" y="154" text-anchor="middle" font-size="16" fill="rgba(212,168,67,.55)">→</text>
+    ${ears}
+    <text x="235" y="42" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.7)" font-family="Lato">7 épis × 100 grains</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ</text>
+    <text x="170" y="198" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Al-Baqara : 261 — Une parabole de la multiplication</text>
+  `);
+}
+
+/* Sc3 : sizes and hidden seed bank */
+function buildSc3(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0b1008)';
+  addStars(el,12,.3);
+  let dust='';
+  for(let i=0;i<26;i++){
+    const a=Math.random()*Math.PI*2, r=Math.random()*18;
+    dust+=`<circle cx="${(272+r*Math.cos(a)).toFixed(1)}" cy="${(70+r*Math.sin(a)).toFixed(1)}" r="${(0.6+Math.random()*0.5).toFixed(2)}" fill="rgba(240,230,200,.85)"/>`;
+  }
+  let soilSeeds='';
+  for(let i=0;i<44;i++){
+    soilSeeds+=`<circle cx="${(8+Math.random()*324).toFixed(1)}" cy="${(166+Math.random()*30).toFixed(1)}" r="${(1.4+Math.random()*1.8).toFixed(1)}" fill="rgba(210,175,105,.75)"/>`;
+  }
+  svgLayer(el,`
+    <circle cx="52" cy="68" r="22" fill="#7a5a30"/>
+    <circle cx="74" cy="68" r="22" fill="#6e5028"/>
+    <path d="M 63 47 Q 66 68 63 89" stroke="rgba(30,20,8,.6)" stroke-width="1.5" fill="none"/>
+    <text x="63" y="108" text-anchor="middle" font-size="9" fill="rgba(210,175,105,.8)" font-family="Lato">Coco de mer</text>
+    <text x="63" y="119" text-anchor="middle" font-size="8" fill="rgba(210,175,105,.55)" font-family="Lato">15 à 20 kg</text>
+    <circle cx="170" cy="68" r="15" fill="none" stroke="rgba(212,168,67,.55)" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <circle cx="170" cy="68" r="4" fill="#b8892f"/>
+    <text x="170" y="108" text-anchor="middle" font-size="9" fill="rgba(210,175,105,.8)" font-family="Lato">Grain de moutarde</text>
+    <text x="170" y="119" text-anchor="middle" font-size="8" fill="rgba(210,175,105,.55)" font-family="Lato">1 à 2 mm</text>
+    ${dust}
+    <text x="272" y="108" text-anchor="middle" font-size="9" fill="rgba(210,175,105,.8)" font-family="Lato">Graines d'orchidées</text>
+    <text x="272" y="119" text-anchor="middle" font-size="8" fill="rgba(210,175,105,.55)" font-family="Lato">≈ 0,1 mm</text>
+    <rect x="0" y="130" width="340" height="70" fill="rgba(60,40,18,.85)"/>
+    <line x1="0" y1="130" x2="340" y2="130" stroke="rgba(212,168,67,.25)" stroke-width="1"/>
+    ${soilSeeds}
+    <text x="170" y="144" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.75)" font-family="Lato">Banque de graines du sol : des centaines à des milliers par m²</text>
+    <text x="170" y="159" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.7)">وَلَا حَبَّةٍ فِي ظُلُمَاتِ الْأَرْضِ</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.7)">مِثْقَالَ حَبَّةٍ مِّنْ خَرْدَلٍ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Luqman : 16 · Al-An'am : 59 — Du plus petit au plus grand</text>
+  `);
+}
+
+/* Sc4 : granary and seed vault */
+function buildSc4(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0b1008)';
+  addStars(el,16,.35);
+  svgLayer(el,`
+    <rect x="0" y="170" width="340" height="30" fill="rgba(35,28,12,.9)"/>
+    <!-- granary -->
+    <polygon points="12,102 60,66 108,102" fill="rgba(110,70,35,.95)"/>
+    <rect x="22" y="102" width="76" height="68" fill="rgba(150,105,55,.9)" stroke="rgba(212,168,67,.3)" stroke-width="1"/>
+    <rect x="46" y="124" width="28" height="46" fill="rgba(25,14,6,.85)"/>
+    <g class="shim">${earMarkup(52,138,16,'#d9b44a')}${earMarkup(60,134,16,'#e3c466')}${earMarkup(68,138,16,'#d9b44a')}</g>
+    <text x="60" y="184" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.75)">فِي سُنبُلِهِ</text>
+    <text x="60" y="195" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">Dans son épi</text>
+    <text x="150" y="132" text-anchor="middle" font-size="16" fill="rgba(212,168,67,.5)">→</text>
+    <text x="150" y="146" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Même idée</text>
+    <!-- Svalbard vault -->
+    <polygon points="196,170 262,66 328,170" fill="rgba(70,80,95,.9)"/>
+    <polygon points="248,86 262,66 276,86 268,92 256,92" fill="rgba(225,235,250,.85)"/>
+    <rect x="252" y="146" width="20" height="24" rx="2" fill="rgba(20,22,28,.95)" stroke="rgba(212,168,67,.7)" stroke-width="1.2"/>
+    <g class="shim"><rect x="256" y="150" width="12" height="16" fill="rgba(245,213,122,.35)"/></g>
+    <text x="262" y="184" text-anchor="middle" font-size="9" fill="rgba(200,215,240,.8)" font-family="Lato">Svalbard (Norvège)</text>
+    <text x="262" y="195" text-anchor="middle" font-size="8" fill="rgba(200,215,240,.55)" font-family="Lato">+ 1 million d'échantillons</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">فَذَرُوهُ فِي سُنبُلِهِ إِلَّا قَلِيلًا مِّمَّا تَأْكُلُونَ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Yusuf : 47 — Prévoir, en s'en remettant à Allah</text>
+  `);
+}
+
+/* Sc5 : three kinds of land under the same rain */
+function buildSc5(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1010)';
+  addStars(el,12,.3);
+  addRain(el,22,36,0,100);
+  svgLayer(el,`
+    <defs>
+      <linearGradient id="fert5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(60,85,35,.95)"/><stop offset="100%" stop-color="rgba(30,45,15,.97)"/></linearGradient>
+      <linearGradient id="dry5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(120,92,55,.95)"/><stop offset="100%" stop-color="rgba(75,55,30,.97)"/></linearGradient>
+    </defs>
+    <rect x="0" y="138" width="113" height="62" fill="url(#fert5)"/>
+    <rect x="113" y="138" width="114" height="62" fill="rgba(70,62,38,.95)"/>
+    <ellipse cx="170" cy="150" rx="46" ry="9" fill="rgba(50,120,190,.7)"/>
+    <rect x="227" y="138" width="113" height="62" fill="url(#dry5)"/>
+    <path d="M 245 144 L 262 158 L 252 176 M 285 142 L 296 160 L 318 170 M 270 164 L 280 190" stroke="rgba(40,26,10,.7)" stroke-width="1.3" fill="none"/>
+    <line x1="113" y1="138" x2="113" y2="200" stroke="rgba(212,168,67,.2)" stroke-width="1"/>
+    <line x1="227" y1="138" x2="227" y2="200" stroke="rgba(212,168,67,.2)" stroke-width="1"/>
+  `);
+  [[22,52,'#e8607a','#f5d57a',8,7,0],[56,66,'#f5d57a','#c0392b',10,8,.4],[92,48,'#b57be0','#f5d57a',6,7,.8]]
+    .forEach(([x,h,c,m,n,r,d])=>{
+      const w=Math.max(h*0.6,r*3.8), cy=r*1.8+1;
+      const div=document.createElement('div');
+      div.style.cssText=`position:absolute;left:${x}px;bottom:62px;width:${w}px;height:${h}px;margin-left:${-w/2}px;transform-origin:50% 100%;animation:bloom ${(4+Math.random()*2).toFixed(1)}s ease-in-out infinite alternate ${d}s`;
+      let petals='';
+      for(let i=0;i<n;i++){const a=(i*360/n).toFixed(1);petals+=`<ellipse cx="${w/2}" cy="${cy-r*0.9}" rx="${r*0.4}" ry="${r*0.9}" fill="${c}" opacity=".88" transform="rotate(${a} ${w/2} ${cy})"/>`;}
+      div.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M ${w/2} ${h} Q ${w/2+4} ${h*0.6} ${w/2} ${cy}" stroke="#2d7a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>${petals}<circle cx="${w/2}" cy="${cy}" r="${r*0.45}" fill="${m}"/></svg>`;
+      el.appendChild(div);
+    });
+  svgLayer(el,`
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">وَالْبَلَدُ الطَّيِّبُ يَخْرُجُ نَبَاتُهُ بِإِذْنِ رَبِّهِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-A'raf : 58 · Hadith d'Abu Musa (Bukhari, Muslim)</text>
+    <text x="56" y="187" text-anchor="middle" font-size="8" fill="rgba(160,220,150,.8)" font-family="Lato">Absorbe et fait pousser</text>
+    <text x="170" y="187" text-anchor="middle" font-size="8" fill="rgba(140,200,240,.8)" font-family="Lato">Retient l'eau : on en profite</text>
+    <text x="283" y="187" text-anchor="middle" font-size="8" fill="rgba(210,175,120,.8)" font-family="Lato">Ne retient rien</text>
+  `);
+}
+
+const sceneFns=[buildSc0,buildSc1,buildSc2,buildSc3,buildSc4,buildSc5];
+sceneFns.forEach((fn,i)=>fn(document.getElementById('sc'+i)));
+
+/* ══ SLIDE DOTS ══ */
+const NSLIDES=6;
+const dotsEl=document.getElementById('slide-dots');
+for(let i=0;i<NSLIDES;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=(()=>{const n=i;return()=>goSlide(n);})();
+  dotsEl.appendChild(d);
+}
+let curSlide=0;
+function goSlide(n){
+  document.getElementById('sl-'+curSlide).classList.remove('active');
+  curSlide=n;
+  document.getElementById('sl-'+n).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>{ d.className='dot'+(i===n?' active':i<n?' done':''); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ QUIZ ══ */
+const Q=[
+  {
+    icon:'🌍',
+    q:"Selon la sourate 'Abasa versets 24-27, que fait Allah de la terre avant de faire pousser le grain ?",
+    opts:["Il la fend","Il la brûle","Il la déplace","Il la dessèche"],
+    ans:0,
+    fb:"Après avoir versé l'eau en abondance, Allah « fend la terre » (شَقَقْنَا الْأَرْضَ شَقًّا) puis y fait pousser des grains. On y reconnaît la germination : la graine gonfle d'eau, sa racine perce, puis la tige soulève la terre.",
+    ayah:"« Nous avons versé l'eau en abondance, puis Nous avons fendu la terre, et Nous y avons fait pousser des grains. » — 'Abasa : 25-27"
+  },
+  {
+    icon:'🌱',
+    q:"Quelle partie de la graine sort en général la première lors de la germination ?",
+    opts:["Les fleurs","La radicule (future racine)","Les premières feuilles","Le fruit"],
+    ans:1,
+    fb:"La radicule sort en général la première : elle ancre la plante dans le sol et va chercher l'eau. La tige et les feuilles montent ensuite vers la lumière.",
+    ayah:"« Nous lui avons redonné la vie et en avons fait sortir des grains, dont ils mangent. » — Ya-Sin : 33"
+  },
+  {
+    icon:'🫘',
+    q:"Que contient une graine en plus de l'embryon ?",
+    opts:["Uniquement de l'eau","Des réserves de nourriture et une enveloppe protectrice","Des fleurs miniatures","Du sable"],
+    ans:1,
+    fb:"Une graine contient l'embryon (la future plante), des réserves (amidon, protéines, huiles) pour son premier voyage, et une enveloppe qui le protège du froid, de la sécheresse et des insectes. Tout est prévu avant même qu'elle ne germe.",
+    ayah:"« Et la terre morte est pour eux un signe : Nous lui avons redonné la vie et en avons fait sortir des grains. » — Ya-Sin : 33"
+  },
+  {
+    icon:'🌾',
+    q:"Dans la parabole Al-Baqara verset 261, que produit le grain ?",
+    opts:["Trois épis de dix grains","Sept épis, chacun de cent grains","Dix épis de sept grains","Cent épis d'un seul grain"],
+    ans:1,
+    fb:"Le grain produit sept épis, chaque épi contenant cent grains : une image de la multiplication de la récompense de celui qui dépense dans le sentier d'Allah. Allah multiplie à qui Il veut.",
+    ayah:"« …un grain qui produit sept épis, chaque épi contenant cent grains. Allah multiplie à qui Il veut. » — Al-Baqara : 261"
+  },
+  {
+    icon:'📖',
+    q:"Selon un hadith rapporté par Al-Bukhari et Muslim, une bonne action est inscrite…",
+    opts:["Une seule fois","De dix fois jusqu'à sept cents fois, et bien davantage","Exactement cent fois","Jamais multipliée"],
+    ans:1,
+    fb:"Abu Hurayrah (qu'Allah l'agrée) rapporte que le Messager d'Allah ﷺ a dit : Tout acte du fils d'Adam est multiplié. La bonne action vaut dix, à sept cent multiples.",
+    ayah:"« Allah multiplie à qui Il veut. Allah est Immense et Omniscient. » — Al-Baqara : 261"
+  },
+  {
+    icon:'📏',
+    q:"Quel exemple de chose minuscule est cité dans la sourate Luqman verset 16 ?",
+    opts:["Un grain de blé","Un grain de moutarde","Un noyau de datte","Un pépin de raisin"],
+    ans:1,
+    fb:"Luqman verset 16 parle du « poids d'un grain de moutarde » (مِثْقَالَ حَبَّةٍ مِّنْ خَرْدَلٍ), image du minuscule : « Ô mon enfant, fût-ce le poids d’un grain de moutarde, au fond d’un rocher, ou dans les cieux ou dans la terre, Allah le fera venir. Allah est infiniment Doux et Parfaitement Connaisseur. »",
+    ayah:"« Il ne tombe pas une feuille sans qu'Il le sache, ni un grain dans les ténèbres de la terre. » — Al-An'am : 59"
+  },
+  {
+    icon:'🏚️',
+    q:"Que conseille Yusuf علیه‌السلام de faire de la récolte pendant les années d'abondance (Yusuf : 47) ?",
+    opts:["La vendre immédiatement","La laisser dans son épi, sauf un peu à manger","La jeter","La semer entièrement de nouveau"],
+    ans:1,
+    fb:"Yusuf علیه‌السلام conseille de laisser le grain dans son épi, en ne mangeant qu'un peu. Des commentateurs expliquent que c'est pour mieux le conserver. C'est une leçon de prévoyance, qui s'accompagne de confiance en Allah (tawakkul).",
+    ayah:"« Ce que vous aurez moissonné, laissez-le dans son épi, sauf un peu dont vous mangerez. » — Yusuf : 47"
+  },
+  {
+    icon:'🌧️',
+    q:"Dans un hadith, à quoi le Prophète ﷺ compare-t-il la guidance qu'Allah lui a envoyée ?",
+    opts:["À une pluie abondante tombée sur des terres différentes","À un vent chaud du désert","À une montagne immobile","À une rivière gelée"],
+    ans:0,
+    fb:"Le Prophète ﷺ a comparé la guidance et la science à une pluie abondante tombée sur la terre : une terre bonne l'absorbe et fait pousser la végétation, une autre retient l'eau et les gens en profitent, une autre, lisse, ne retient rien et ne produit rien. Chacun est invité à se demander quelle terre il veut être.",
+    ayah:"« Quant à la bonne terre, sa végétation pousse avec la permission de son Seigneur. » — Al-A'raf : 58"
+  }
+];
+
+let cur=0,score=0,answered=false;
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderQ(){
+  answered=false;
+  const q=Q[cur];
+  document.getElementById('q-icon').textContent=q.icon;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('q-count').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('qprog').style.width=`${(cur/Q.length)*100}%`;
+  const opts=document.getElementById('options');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>pick(i);opts.appendChild(b);
+  });
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const q=Q[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+  if(i!==q.ans)document.querySelectorAll('.opt')[i].classList.add('wrong');
+  else score++;
+  document.getElementById('fb-text').textContent=q.fb;
+  document.getElementById('fb-ayah').textContent=q.ayah;
+  document.getElementById('fb-box').style.display='block';
+  document.getElementById('qnext').style.display='block';
+  document.getElementById('score-pill').textContent=`⭐ ${score}`;
+}
+document.getElementById('qnext').onclick=()=>{ cur++;if(cur>=Q.length)showEnd();else renderQ(); };
+function showEnd(){
+  document.getElementById('q-card').style.display='none';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='none';
+  const pct=score/Q.length;
+  let badge,title,msg;
+  if(pct===1){ badge='🌟';title='Exceptionnel — بارك الله فيك';msg="Tu as répondu correctement à toutes les questions ! La prochaine fois que tu tiens une graine dans ta main, souviens-toi : embryon, provisions et protection — tout a été prévu par Allah. Quelle terre veux-tu être ?"; }
+  else if(pct>=.625){ badge='🌾';title='Très bien — أحسنت';msg="Tu connais bien les signes d'Allah dans les graines. Relis les leçons sur la terre fendue et la parabole des sept épis — de belles occasions de méditer."; }
+  else { badge='🌱';title='Bon début — استمر في التعلم';msg="Chaque graine est un petit miracle discret. Reprends les leçons, puis plante une graine et observe-la germer : tu assisteras, jour après jour, à ce que le Coran nous invite à contempler."; }
+  document.getElementById('end-badge').textContent=badge;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-big').textContent=score;
+  document.getElementById('end-msg').textContent=msg;
+  document.getElementById('end-screen').style.display='block';
+  document.getElementById('qprog').style.width='100%';
+}
+function restartQuiz(){
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+}
+function reviewIntro(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  goSlide(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
