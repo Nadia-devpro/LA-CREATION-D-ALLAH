@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Fruits — Un Signe de la Création d'Allah</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #030d1a;
+  --gold: #d4a843;
+  --gold-light: #f5d57a;
+  --silver-dim: #7a9bbf;
+  --white: #eef3ff;
+  --text: #d8e8ff;
+  --text-dim: #7a9bbf;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--night); color:var(--text); font-family:'Lato',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ══ HEADER ══ */
+#sky-header {
+  position:relative; width:100%; height:240px; overflow:hidden;
+  background:linear-gradient(180deg,#02060f 0%,#07111f 38%,#0c1c14 72%,#10200f 100%);
+}
+.hstar { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--dur,3s) ease-in-out infinite var(--del,0s); }
+@keyframes twinkle { 0%,100%{ opacity:var(--op,.6); } 50%{ opacity:.04; } }
+#h-glow { position:absolute; bottom:0; left:0; right:0; height:140px; background:radial-gradient(ellipse at 50% 100%,rgba(212,168,67,.16),transparent 70%); }
+.sway { animation:swayK 5s ease-in-out infinite; }
+@keyframes swayK { 0%,100%{ transform:rotate(calc(var(--sw,2deg) * -1)); } 50%{ transform:rotate(var(--sw,2deg)); } }
+.firefly {
+  position:absolute; border-radius:50%;
+  background:rgba(245,213,122,.9);
+  box-shadow:0 0 7px 2px rgba(245,213,122,.5);
+  animation:fireflyFloat var(--ff,5s) ease-in-out infinite var(--ffd,0s);
+}
+@keyframes fireflyFloat {
+  0%,100%{ transform:translate(0,0); opacity:.3; }
+  25%{ transform:translate(var(--fx,8px),var(--fy,-10px)); opacity:.95; }
+  75%{ transform:translate(var(--fx2,-6px),var(--fy2,-5px)); opacity:.6; }
+}
+
+#sky-label {
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; z-index:5; padding:10px 30px;
+  background:radial-gradient(ellipse at center,rgba(3,13,26,.8) 0%,rgba(3,13,26,.5) 55%,transparent 100%);
+}
+#sky-label h1 { font-family:'Scheherazade New',serif; font-size:24px; color:var(--gold-light); text-shadow:0 0 20px rgba(212,168,67,.5); }
+#sky-label p { font-size:11px; color:var(--silver-dim); letter-spacing:2.5px; text-transform:uppercase; margin-top:3px; }
+
+/* ══ SCREENS ══ */
+#app { display:flex; flex-direction:column; min-height:100vh; }
+.screen { display:none; flex:1; }
+.screen.active { display:block; }
+
+/* ══ INTRO ══ */
+#intro-wrap { max-width:700px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#skip-intro { text-align:right; margin-bottom:1rem; }
+#skip-intro button { background:none; border:none; color:var(--text-dim); font-size:12px; cursor:pointer; letter-spacing:.5px; font-family:'Lato',sans-serif; text-decoration:underline; text-underline-offset:3px; }
+#skip-intro button:hover { color:var(--text); }
+#slide-dots { display:flex; justify-content:center; gap:8px; margin-bottom:2rem; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:background .3s,transform .3s; cursor:pointer; }
+.dot.active { background:var(--gold); transform:scale(1.3); }
+.dot.done { background:rgba(212,168,67,.4); }
+.slide { display:none; animation:slideIn .45s ease; }
+.slide.active { display:block; }
+@keyframes slideIn { from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+
+.scene-canvas {
+  width:100%; height:200px; border-radius:14px; margin-bottom:1.4rem;
+  overflow:hidden; position:relative; border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,#020a14,#0a1410);
+}
+
+/* ══ SCENE ANIMATIONS ══ */
+@keyframes shimmer { 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@keyframes pollenFly { 0%{ transform:translate(0,0); opacity:0; } 15%{ opacity:.95; } 85%{ opacity:.7; } 100%{ transform:translate(var(--px,190px),var(--py,0px)); opacity:0; } }
+.shim { animation:shimmer 3.2s ease-in-out infinite; }
+.pollen { animation:pollenFly var(--pd,4s) ease-in-out infinite var(--pdd,0s); }
+
+/* ── TEXT / LAYOUT ── */
+.slide-num { font-size:11px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:.5rem; font-weight:700; }
+.slide h2 { font-family:'Scheherazade New',serif; font-size:22px; color:var(--gold-light); line-height:1.4; margin-bottom:.75rem; text-shadow:0 0 16px rgba(212,168,67,.3); }
+.slide-body { font-size:14.5px; line-height:1.75; color:var(--text); margin-bottom:1.1rem; }
+.ayah-box { background:rgba(212,168,67,.07); border-left:3px solid var(--gold); border-radius:0 10px 10px 0; padding:.85rem 1rem; margin-bottom:1.3rem; }
+.ayah-ar { font-family:'Scheherazade New',serif; font-size:17px; color:var(--gold); line-height:1.8; display:block; margin-bottom:.3rem; }
+.ayah-fr { font-size:13px; color:var(--silver-dim); font-style:italic; line-height:1.5; }
+.key-fact { display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:.85rem 1rem; margin-bottom:.75rem; }
+.key-fact-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.key-fact p { font-size:13.5px; line-height:1.6; color:var(--text); }
+.key-fact p strong { color:var(--gold-light); font-weight:700; }
+.slide-nav { display:flex; gap:10px; margin-top:1.5rem; }
+.btn-prev,.btn-next,.btn-quiz { padding:11px 24px; border-radius:10px; font-size:14px; font-family:'Lato',sans-serif; cursor:pointer; font-weight:700; letter-spacing:.3px; transition:background .2s,border-color .2s,transform .1s; }
+.btn-prev { background:transparent; border:1px solid rgba(255,255,255,.15); color:var(--text-dim); }
+.btn-prev:hover { background:rgba(255,255,255,.05); }
+.btn-next { flex:1; background:linear-gradient(135deg,rgba(212,168,67,.22),rgba(212,168,67,.1)); border:1px solid rgba(212,168,67,.5); color:var(--gold-light); }
+.btn-next:hover { background:linear-gradient(135deg,rgba(212,168,67,.35),rgba(212,168,67,.18)); border-color:rgba(212,168,67,.75); }
+.btn-quiz { flex:1; background:linear-gradient(135deg,rgba(58,173,114,.25),rgba(58,173,114,.1)); border:1px solid rgba(58,173,114,.5); color:#7de0b0; }
+.btn-quiz:hover { background:linear-gradient(135deg,rgba(58,173,114,.38),rgba(58,173,114,.2)); border-color:rgba(58,173,114,.75); }
+.btn-prev:active,.btn-next:active,.btn-quiz:active { transform:scale(.97); }
+
+/* ══ QUIZ ══ */
+#quiz-wrap { max-width:680px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.4rem; }
+.score-pill { background:rgba(212,168,67,.13); border:1px solid rgba(212,168,67,.35); border-radius:20px; padding:5px 16px; font-size:13px; color:var(--gold); font-weight:700; }
+.prog-wrap { flex:1; margin:0 14px; height:4px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+#qprog { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:4px; transition:width .5s ease; width:0%; }
+.q-count { font-size:13px; color:var(--text-dim); white-space:nowrap; }
+#q-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:1.75rem; margin-bottom:1.2rem; }
+#q-icon { width:36px;height:36px;border-radius:10px;background:rgba(212,168,67,.14);border:1px solid rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:1rem; }
+#q-text { font-size:15.5px;line-height:1.65;color:var(--white);margin-bottom:1.4rem; }
+#options { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.opt { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--text); font-family:'Lato',sans-serif; cursor:pointer; text-align:left; line-height:1.4; transition:background .17s,border-color .17s,transform .1s; }
+.opt:hover:not(:disabled) { background:rgba(212,168,67,.1);border-color:rgba(212,168,67,.4);transform:translateY(-1px); }
+.opt:active:not(:disabled) { transform:scale(.98); }
+.opt.correct { background:rgba(58,173,114,.18);border-color:rgba(58,173,114,.6);color:#7de0b0; }
+.opt.wrong   { background:rgba(224,82,82,.15); border-color:rgba(224,82,82,.5);color:#f5a0a0; }
+.opt:disabled { cursor:default; }
+#fb-box { background:rgba(212,168,67,.07); border:1px solid rgba(212,168,67,.2); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.2rem; display:none; animation:fadeUp .35s ease; }
+#fb-text { font-size:14px;line-height:1.7;color:var(--text);margin-bottom:.7rem; }
+#fb-ayah { font-family:'Scheherazade New',serif; font-size:15px; color:var(--gold); border-left:2px solid var(--gold); padding-left:12px; line-height:1.7; }
+#qnext { width:100%; padding:13px; background:linear-gradient(135deg,rgba(212,168,67,.2),rgba(212,168,67,.08)); border:1px solid rgba(212,168,67,.45); border-radius:10px; color:var(--gold-light); font-family:'Lato',sans-serif; font-size:15px; font-weight:700; cursor:pointer; display:none; letter-spacing:.4px; transition:background .2s,border-color .2s; }
+#qnext:hover { background:linear-gradient(135deg,rgba(212,168,67,.32),rgba(212,168,67,.16));border-color:rgba(212,168,67,.7); }
+#end-screen { display:none;text-align:center;padding:2.5rem 1rem;animation:fadeUp .5s ease; }
+#end-badge { width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.2),rgba(212,168,67,.04));border:2px solid rgba(212,168,67,.5);margin:0 auto 1.4rem;display:flex;align-items:center;justify-content:center;font-size:36px; }
+#end-title { font-family:'Scheherazade New',serif;font-size:22px;color:var(--gold-light);margin-bottom:.5rem; }
+#end-big { font-size:52px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:.4rem; }
+#end-sub { font-size:13px;color:var(--text-dim);margin-bottom:.5rem; }
+#end-msg { font-size:14px;color:var(--text);line-height:1.65;max-width:400px;margin:0 auto 2rem; }
+.end-btns { display:flex;gap:10px;justify-content:center;flex-wrap:wrap; }
+#restart-btn,#review-btn { padding:11px 28px; border-radius:10px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:background .2s,border-color .2s; }
+#restart-btn { background:transparent;border:1px solid rgba(212,168,67,.5);color:var(--gold); }
+#restart-btn:hover { background:rgba(212,168,67,.12);border-color:rgba(212,168,67,.8); }
+#review-btn { background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text-dim); }
+#review-btn:hover { background:rgba(255,255,255,.06); }
+@keyframes fadeUp { from{ opacity:0;transform:translateY(10px); } to{ opacity:1;transform:translateY(0); } }
+@media(max-width:480px){
+  #options{ grid-template-columns:1fr; }
+  .slide h2{ font-size:19px; }
+  #sky-label h1{ font-size:20px; }
+  #sky-label{ padding:8px 14px; }
+  #intro-wrap,#quiz-wrap{ padding:1.4rem 1rem 2.5rem; }
+  .slide-nav{ flex-direction:column; }
+  .btn-prev{ order:2; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HEADER ══ -->
+<div id="sky-header">
+  <div id="hstars"></div>
+  <div id="h-glow"></div>
+  <div id="h-orchard"></div>
+  <div id="h-fireflies"></div>
+  <div id="sky-label">
+    <h1>الثِّمَارُ — آيَةٌ مِنْ آيَاتِ اللهِ</h1>
+    <p>Les Fruits — Un Signe de la Création d'Allah</p>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div id="intro-wrap">
+    <div id="skip-intro"><button onclick="startQuiz()">Passer directement au quiz →</button></div>
+    <div id="slide-dots"></div>
+
+    <!-- SLIDE 0 : Regarder le fruit mûrir -->
+    <div class="slide active" id="sl-0">
+      <div class="scene-canvas" id="sc0"></div>
+      <div class="slide-num">Leçon 1 · 6 leçons</div>
+      <h2>Regarde le Fruit Mûrir — إِذَا أَثْمَرَ وَيَنْعِهِ</h2>
+      <p class="slide-body">
+        Allah سبحانه و تعالى nous invite à <strong style="color:var(--gold-light)">regarder</strong> le fruit
+        « quand il fructifie et quand il mûrit ». Derrière ce simple passage du vert au rouge,
+        il y a une <strong style="color:var(--gold-light)">transformation précise</strong> :
+        un fruit dur, acide et discret devient tendre, sucré et coloré.
+        Contempler ce changement, c'est déjà méditer.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ انظُرُوا إِلَىٰ ثَمَرِهِ إِذَا أَثْمَرَ وَيَنْعِهِ ۚ إِنَّ فِي ذَٰلِكُمْ لَآيَاتٍ لِّقَوْمٍ يُؤْمِنُونَ ﴾</span>
+        <span class="ayah-fr">« Regardez ses fruits lorsqu'ils fructifient et lorsqu'ils mûrissent. Il y a vraiment là des signes pour des gens qui croient. » — Al-An'am : 99</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌸</span>
+        <p>Un fruit naît d'une <strong>fleur fécondée</strong> : après la pollinisation, l'ovaire gonfle et devient le fruit, qui protège et nourrit les graines pendant leur formation.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🍎</span>
+        <p>Pendant la maturation, la <strong>chlorophylle</strong> s'efface, les <strong>sucres augmentent</strong> et la chair s'attendrit. Chez de nombreux fruits (pomme, banane, tomate…), un gaz végétal, l'<strong>éthylène</strong>, déclenche le processus. La couleur sert en général de signal aux animaux qui mangeront le fruit et disperseront les graines.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-next" onclick="goSlide(1)">Suivant → Des Fruits par Paires</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 : Paires -->
+    <div class="slide" id="sl-1">
+      <div class="scene-canvas" id="sc1"></div>
+      <div class="slide-num">Leçon 2 · 6 leçons</div>
+      <h2>Des Fruits par Paires — زَوْجَيْنِ اثْنَيْنِ</h2>
+      <p class="slide-body">
+        Dans la sourate Ar-Ra'd, Allah سبحانه و تعالى rappelle que de toutes sortes de fruits,
+        Il a placé <strong style="color:var(--gold-light)">deux éléments (une paire)</strong>.
+        Les commentateurs ont proposé plusieurs lectures : deux sortes (douce et acide, grosse et petite,
+        blanche et noire…) ou des couples, <strong style="color:var(--gold-light)">mâle et femelle</strong>.
+        Chacune invite à regarder de plus près ce que nous croyons connaître.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَمِن كُلِّ الثَّمَرَاتِ جَعَلَ فِيهَا زَوْجَيْنِ اثْنَيْنِ ﴾</span>
+        <span class="ayah-fr">« Et de toutes sortes de fruits, Il y a placé deux éléments (une paire). » — Ar-Ra'd : 3</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌴</span>
+        <p>Le <strong>palmier-dattier</strong> a des pieds mâles et des pieds femelles distincts : seuls les pieds femelles donnent des dattes, et les cultivateurs apportent traditionnellement le <strong>pollen</strong> du pied mâle jusqu'aux fleurs femelles.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🐝</span>
+        <p>Chez beaucoup de plantes, une fleur porte à la fois les organes mâles (<strong>pollen</strong>) et femelles (<strong>ovule</strong>) ; le vent, les insectes ou les oiseaux assurent la rencontre. Chaque fruit que nous mangeons est le résultat de cette rencontre.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(0)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(2)">Suivant → Le Figuier et l'Olivier</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : Figuier et olivier -->
+    <div class="slide" id="sl-2">
+      <div class="scene-canvas" id="sc2"></div>
+      <div class="slide-num">Leçon 3 · 6 leçons</div>
+      <h2>Le Figuier et l'Olivier — وَالتِّينِ وَالزَّيْتُونِ</h2>
+      <p class="slide-body">
+        Allah سبحانه و تعالى commence la sourate At-Tin par un serment sur le <strong style="color:var(--gold-light)">figuier</strong>
+        et l'<strong style="color:var(--gold-light)">olivier</strong>. Les commentateurs ont proposé plusieurs interprétations
+        (les fruits eux-mêmes, ou des lieux qui leur sont associés). Quelle que soit la lecture retenue,
+        ce serment attire l'attention sur deux arbres dont les fruits nourrissent l'humanité depuis des millénaires.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَالتِّينِ وَالزَّيْتُونِ ﴾</span>
+        <span class="ayah-fr">« Par le figuier et l'olivier ! » — At-Tin : 1</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🟣</span>
+        <p>Ce que l'on appelle « figue » est en réalité une <strong>poche creuse tapissée de centaines de minuscules fleurs</strong>. Chez de nombreuses espèces de figuiers (il en existe environ <strong>750</strong>), la pollinisation est assurée par de minuscules <strong>guêpes spécialisées</strong>, parfois une espèce de guêpe pour une espèce de figuier.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🫒</span>
+        <p>L'olive crue est <strong>très amère</strong> : elle ne devient agréable à manger qu'après un traitement (saumure, sel…). L'homme transforme ce fruit, mais c'est Allah سبحانه و تعالى qui a placé dans l'olivier cette matière précieuse dont on tire l'huile.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(1)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(3)">Suivant → Toutes Sortes de Fruits</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : Diversité -->
+    <div class="slide" id="sl-3">
+      <div class="scene-canvas" id="sc3"></div>
+      <div class="slide-num">Leçon 4 · 6 leçons</div>
+      <h2>Toutes Sortes de Fruits — مِن كُلِّ الثَّمَرَاتِ</h2>
+      <p class="slide-body">
+        Par l'eau du ciel, Allah سبحانه و تعالى fait pousser les cultures, l'olivier, le palmier, la vigne
+        et <strong style="color:var(--gold-light)">toutes sortes de fruits</strong>. Raisin, datte, grenade, figue :
+        des formes, des couleurs et des saveurs sans fin. Le Coran présente cette diversité comme
+        <strong style="color:var(--gold-light)">un signe pour ceux qui réfléchissent</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ يُنبِتُ لَكُم بِهِ الزَّرْعَ وَالزَّيْتُونَ وَالنَّخِيلَ وَالْأَعْنَابَ وَمِن كُلِّ الثَّمَرَاتِ ۗ إِنَّ فِي ذَٰلِكَ لَآيَةً لِّقَوْمٍ يَتَفَكَّرُونَ ﴾</span>
+        <span class="ayah-fr">« Par elle, Il fait pousser pour vous les cultures, l'olivier, le palmier, la vigne et toutes sortes de fruits. Il y a vraiment là un signe pour des gens qui réfléchissent. » — An-Nahl : 11</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🎨</span>
+        <p>Les couleurs des fruits viennent de <strong>pigments</strong> : la chlorophylle (vert), les caroténoïdes (jaune, orange) et les anthocyanes (rouge, violet). Chaque fruit possède sa propre palette, née de la même eau et de la même terre.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🔴</span>
+        <p>Le Coran mentionne l'olivier et le grenadier « <strong>semblables et différentes</strong> » (Al-An'am : 141). Une seule grenade renferme des <strong>centaines d'arilles</strong> : de petites poches de jus, chacune enveloppant une graine.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(2)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(4)">Suivant → Mange, Donne, Ne Gaspille Pas</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 : Manger, donner, ne pas gaspiller -->
+    <div class="slide" id="sl-4">
+      <div class="scene-canvas" id="sc4"></div>
+      <div class="slide-num">Leçon 5 · 6 leçons</div>
+      <h2>Mange, Donne, Ne Gaspille Pas — وَلَا تُسْرِفُوا</h2>
+      <p class="slide-body">
+        Après avoir décrit les jardins, l'olivier et le grenadier, Allah donne trois consignes :
+        <strong style="color:var(--gold-light)">Mangez</strong> de leurs fruits, quand ils en produisent;,
+        <strong style="color:var(--gold-light)">et acquittez-en les droits</strong> le jour de la récolte,
+        et <strong style="color:var(--gold-light)">Et ne gaspillez point</strong>.
+        Un fruit est un don : on en jouit, on le partage, et on le respecte.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ كُلُوا مِن ثَمَرِهِ إِذَا أَثْمَرَ وَآتُوا حَقَّهُ يَوْمَ حَصَادِهِ وَلَا تُسْرِفُوا ۚ إِنَّهُ لَا يُحِبُّ الْمُسْرِفِينَ ﴾</span>
+        <span class="ayah-fr">« Mangez de leurs fruits, quand ils en produisent; et acquittez-en les droits le jour de la récolte. Et ne gaspillez point car Il n’aime pas les gaspilleurs. » — Al-An'am : 141</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🧺</span>
+        <p>Pour « <strong>son dû</strong> » (حَقَّهُ), de nombreux savants y voient la <strong>zakat sur les récoltes</strong>, d'autres une part donnée aux pauvres au moment de la moisson. Dans les deux cas, une partie de la récolte revient à ceux qui en ont besoin.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">♻️</span>
+        <p>Selon la FAO (Food and Agriculture Organization), environ <strong>un tiers des aliments</strong> produits dans le monde est perdu ou gaspillé. Le Coran rappelle depuis longtemps que le gaspillage n'est pas aimé d'Allah. وَلَا تُسْرِفُوٓا۟ ۚ إِنَّهُۥ لَا يُحِبُّ ٱلْمُسْرِفِينَ</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(3)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(5)">Suivant → Les Fruits du Paradis</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 : Paradis et gratitude -->
+    <div class="slide" id="sl-5">
+      <div class="scene-canvas" id="sc5"></div>
+      <div class="slide-num">Leçon 6 · 6 leçons</div>
+      <h2>Les Fruits du Paradis — فَاكِهَةٍ كَثِيرَةٍ</h2>
+      <p class="slide-body">
+        Les fruits de ce monde sont <strong style="color:var(--gold-light)">de saison</strong> : ils viennent, puis passent.
+       Allah سبحانه و تعالى promet aux gens du Paradis des fruits
+        <strong style="color:var(--gold-light)">abondants, ni interrompus ni défendus</strong>.
+        Chaque fruit que nous goûtons ici-bas peut devenir un rappel :
+        un avant-goût de la générosité d'Allah, et une occasion de <strong style="color:var(--gold-light)">Le remercier</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَفَاكِهَةٍ كَثِيرَةٍ لَّا مَقْطُوعَةٍ وَلَا مَمْنُوعَةٍ ﴾</span>
+        <span class="ayah-fr">« Et des fruits abondants, ni interrompus ni défendus. » — Al-Waqi'a : 32-33</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🍇</span>
+        <p>Quand on apportait au Prophète ﷺ les <strong>premiers fruits de la saison</strong>, il invoquait la bénédiction d'Allah sur la ville, ses fruits et ses récoltes, puis il donnait le fruit au <strong>plus jeune enfant présent</strong>. (Rapporté par Muslim) اللَّهُمَّ بَارِكْ لَنَا فِي ثَمَرِنَا، وَبَارِكْ لَنَا فِي مَدِينَتِنَا، وَبَارِكْ لَنَا فِي صَاعِنَا، وَبَارِكْ لَنَا فِي مُدِّنَا  Ô Seigneur ! Bénis nos fruits, bénis notre ville, bénis notre Sa‘ et bénis notre Mud.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🤲</span>
+        <p>Allah سبحانه و تعالى dit : <strong>لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ</strong> — « Si vous êtes reconnaissants, très certainement J’augmenterai Mes bienfaits pour vous. » (Ibrahim : 7). La prochaine fois que tu manges un fruit, dis <em>bismillah</em>, puis <em>alhamdulillah</em>. <strong>Médite sur la générosité d'Allah.</strong></p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(4)">← Précédent</button>
+        <button class="btn-quiz" onclick="startQuiz()">🎯 Tester mes connaissances →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" class="screen">
+  <div id="quiz-wrap">
+    <div id="quiz-header">
+      <div class="score-pill" id="score-pill">⭐ 0</div>
+      <div class="prog-wrap"><div id="qprog"></div></div>
+      <div class="q-count" id="q-count">1 / 8</div>
+    </div>
+    <div id="q-card">
+      <div id="q-icon">🍎</div>
+      <div id="q-text"></div>
+      <div id="options"></div>
+    </div>
+    <div id="fb-box">
+      <div id="fb-text"></div>
+      <div id="fb-ayah"></div>
+    </div>
+    <button id="qnext">Question suivante →</button>
+    <div id="end-screen">
+      <div id="end-badge"></div>
+      <div id="end-title"></div>
+      <div id="end-big"></div>
+      <div id="end-sub">points sur 8</div>
+      <div id="end-msg"></div>
+      <div class="end-btns">
+        <button id="restart-btn" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+        <button id="review-btn" onclick="reviewIntro()">📖 Revoir les leçons</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ══ HELPERS ══ */
+function flowerMarkup(cx,cy,r,color,center,n){
+  let s='';
+  for(let i=0;i<n;i++){
+    const a=(i*360/n).toFixed(1);
+    s+=`<ellipse cx="${cx}" cy="${cy-r*0.9}" rx="${r*0.4}" ry="${r*0.9}" fill="${color}" opacity=".88" transform="rotate(${a} ${cx} ${cy})"/>`;
+  }
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r*0.45}" fill="${center}"/>`;
+  return s;
+}
+
+function fruitSVG(cx,cy,r,col){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/><circle cx="${cx-r*0.35}" cy="${cy-r*0.35}" r="${r*0.28}" fill="rgba(255,255,255,.3)"/><path d="M ${cx} ${cy-r} q 2 -6 5 -8" stroke="#5a7a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+}
+
+function palmSVG(x,baseY,h,withDates){
+  const top=baseY-h;
+  let s=`<path d="M ${x} ${baseY} Q ${x-3} ${baseY-h/2} ${x} ${top}" stroke="rgba(120,80,35,.95)" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  [[-46,-22],[-30,-34],[0,-40],[30,-34],[46,-22],[-52,-4],[52,-4]].forEach(([dx,dy])=>{
+    s+=`<path d="M ${x} ${top} Q ${x+dx*0.55} ${top+dy-8} ${x+dx} ${top+dy+14}" stroke="rgba(45,122,58,.9)" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  });
+  if(withDates){
+    [[-6,6],[0,10],[6,6],[-3,16],[4,16],[0,22]].forEach(([dx,dy])=>{
+      s+=`<circle cx="${x+dx}" cy="${top+dy}" r="4.2" fill="#a83e14"/><circle cx="${x+dx-1.2}" cy="${top+dy-1.2}" r="1.2" fill="rgba(255,255,255,.3)"/>`;
+    });
+  }
+  return s;
+}
+
+function addStars(el,count,maxOp){
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    const z=Math.random()*2+.4;
+    s.style.cssText=`position:absolute;border-radius:50%;background:#fff;width:${z}px;height:${z}px;top:${Math.random()*40}%;left:${Math.random()*100}%;opacity:${(.05+Math.random()*(maxOp||.4)).toFixed(2)};animation:shimmer ${(2+Math.random()*4).toFixed(1)}s ease-in-out infinite ${(Math.random()*4).toFixed(1)}s`;
+    el.appendChild(s);
+  }
+}
+
+function svgLayer(el,inner){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 340 200');svg.setAttribute('width','100%');svg.setAttribute('height','200');
+  svg.style.cssText='position:absolute;inset:0;pointer-events:none';
+  svg.innerHTML=inner;
+  el.appendChild(svg);
+}
+
+/* ══ HEADER ══ */
+(function(){
+  const sb=document.getElementById('hstars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='hstar';
+    const z=Math.random()*2+.4;
+    s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*50}%;left:${Math.random()*100}%;--op:${(.1+Math.random()*.55).toFixed(2)};--dur:${(2+Math.random()*5).toFixed(1)}s;--del:${(Math.random()*6).toFixed(1)}s;opacity:${(.1+Math.random()*.55).toFixed(2)}`;
+    sb.appendChild(s);
+  }
+  // orchard
+  const fruitCols=['#d6453d','#f0922b','#8b2c5e','#e8c840','#b32a3c','#7bb03a'];
+  let inner='<rect x="0" y="192" width="700" height="8" fill="rgba(15,38,15,.95)"/>';
+  for(let i=0;i<7;i++){
+    const x=50+i*100+(Math.random()*16-8);
+    let g=`<rect x="${x-5}" y="140" width="10" height="60" rx="3" fill="rgba(75,50,25,.95)"/>`;
+    g+=`<ellipse cx="${x}" cy="112" rx="50" ry="36" fill="#1e6b30" opacity=".92"/>`;
+    g+=`<ellipse cx="${x-22}" cy="126" rx="30" ry="22" fill="#14502a" opacity=".85"/>`;
+    g+=`<ellipse cx="${x+24}" cy="128" rx="30" ry="22" fill="#2d7a3a" opacity=".85"/>`;
+    for(let k=0;k<9;k++){
+      const a=Math.random()*Math.PI*2, rr=Math.sqrt(Math.random());
+      const fx=x+Math.cos(a)*rr*44, fy=116+Math.sin(a)*rr*28;
+      const c=fruitCols[(i+k)%fruitCols.length];
+      g+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${(5+Math.random()*2.5).toFixed(1)}" fill="${c}"/><circle cx="${(fx-1.6).toFixed(1)}" cy="${(fy-1.8).toFixed(1)}" r="1.6" fill="rgba(255,255,255,.35)"/>`;
+    }
+    inner+=`<g class="sway" style="transform-origin:${x.toFixed(1)}px 200px;--sw:${(0.8+Math.random()*1.2).toFixed(1)}deg;animation-duration:${(5+Math.random()*3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(2)}s">${g}</g>`;
+  }
+  const ho=document.getElementById('h-orchard');
+  ho.style.cssText='position:absolute;bottom:0;left:0;width:100%;height:200px';
+  ho.innerHTML=`<svg width="100%" height="200" viewBox="0 0 700 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;bottom:0;left:0">${inner}</svg>`;
+  // fireflies
+  const fw=document.getElementById('h-fireflies');
+  for(let i=0;i<14;i++){
+    const f=document.createElement('div');f.className='firefly';
+    const sz=Math.random()*3+2;
+    f.style.cssText=`width:${sz}px;height:${sz}px;bottom:${30+Math.random()*130}px;left:${Math.random()*100}%;--ff:${(4+Math.random()*4).toFixed(1)}s;--ffd:${(Math.random()*5).toFixed(1)}s;--fx:${(Math.random()*20-10).toFixed(0)}px;--fy:${(-(8+Math.random()*12)).toFixed(0)}px;--fx2:${(Math.random()*16-8).toFixed(0)}px;--fy2:${(-(4+Math.random()*8)).toFixed(0)}px`;
+    fw.appendChild(f);
+  }
+})();
+
+/* ══ SCENES ══ */
+
+/* Sc0 : from flower to ripe fruit */
+function buildSc0(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,16,.35);
+  svgLayer(el,`
+    <path d="M 8 58 Q 170 46 332 60" stroke="rgba(110,78,40,.95)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <line x1="45" y1="54" x2="45" y2="80" stroke="#5a7a2a" stroke-width="1.6"/>
+    ${flowerMarkup(45,90,7,'#f0a0b4','#f5d57a',5)}
+    <line x1="125" y1="52" x2="125" y2="74" stroke="#5a7a2a" stroke-width="1.6"/>
+    ${fruitSVG(125,84,9,'#7bb03a')}
+    <line x1="205" y1="52" x2="205" y2="76" stroke="#5a7a2a" stroke-width="1.6"/>
+    ${fruitSVG(205,92,15,'#c9a83a')}
+    <line x1="285" y1="54" x2="285" y2="76" stroke="#5a7a2a" stroke-width="1.6"/>
+    ${fruitSVG(285,96,19,'#d6453d')}
+    <text x="85" y="94" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.5)">→</text>
+    <text x="165" y="94" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.5)">→</text>
+    <text x="245" y="94" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.5)">→</text>
+    <text x="228" y="68" class="shim" font-size="8" fill="rgba(180,230,160,.8)" font-family="Lato">éthylène</text>
+    <text x="45" y="152" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Fleur</text>
+    <text x="45" y="164" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">pollinisée</text>
+    <text x="125" y="152" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Fruit vert</text>
+    <text x="125" y="164" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">dur, acide</text>
+    <text x="205" y="152" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Maturation</text>
+    <text x="205" y="164" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">sucres en hausse</text>
+    <text x="285" y="152" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Fruit mûr</text>
+    <text x="285" y="164" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">tendre, doux, coloré</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">انظُرُوا إِلَىٰ ثَمَرِهِ إِذَا أَثْمَرَ وَيَنْعِهِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-An'am : 99 — Regardez son fruit quand il fructifie et mûrit</text>
+    <text x="170" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Un fruit naît d'une fleur fécondée</text>
+  `);
+}
+
+/* Sc1 : male and female date palms */
+function buildSc1(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,18,.35);
+  let pollen='';
+  for(let i=0;i<10;i++){
+    pollen+=`<circle class="pollen" cx="${(66+Math.random()*10).toFixed(1)}" cy="${(70+Math.random()*10).toFixed(1)}" r="1.8" fill="#f5c842" style="--px:${(190+Math.random()*16).toFixed(0)}px;--py:${(Math.random()*18-6).toFixed(0)}px;--pd:${(3.5+Math.random()*2).toFixed(1)}s;--pdd:${(i*0.4).toFixed(1)}s"/>`;
+  }
+  svgLayer(el,`
+    <rect x="0" y="178" width="340" height="22" fill="rgba(70,50,22,.9)"/>
+    ${palmSVG(70,178,100,false)}
+    ${palmSVG(270,178,100,true)}
+    ${pollen}
+    <text x="70" y="191" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Pied mâle (pollen)</text>
+    <text x="270" y="191" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Pied femelle (dattes)</text>
+    <text x="170" y="120" text-anchor="middle" font-size="9" fill="rgba(245,200,66,.6)" font-family="Lato">pollen →</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">وَمِن كُلِّ الثَّمَرَاتِ جَعَلَ فِيهَا زَوْجَيْنِ اثْنَيْنِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Ar-Ra'd : 3 — Des fruits, des paires</text>
+  `);
+}
+
+/* Sc2 : fig and olive */
+function buildSc2(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,16,.35);
+  let dots='';
+  const pts=[[124,92],[130,86],[136,94],[122,102],[130,100],[138,104],[126,112],[134,114],[130,122],[124,120],[137,122],[130,108],[121,95],[139,88]];
+  pts.forEach(([x,y],i)=>{ dots+=`<circle cx="${x}" cy="${y}" r="1.6" fill="${i%2?'#f5d57a':'#c0304f'}"/>`; });
+  svgLayer(el,`
+    <!-- whole fig -->
+    <line x1="62" y1="56" x2="62" y2="46" stroke="#5a7a2a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 62 56 Q 36 80 42 112 Q 48 136 62 136 Q 76 136 82 112 Q 88 80 62 56 Z" fill="#6b2d5c"/>
+    <path d="M 55 78 Q 50 92 52 106" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- cut fig -->
+    <line x1="130" y1="56" x2="130" y2="46" stroke="#5a7a2a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 130 56 Q 104 80 110 112 Q 116 136 130 136 Q 144 136 150 112 Q 156 80 130 56 Z" fill="#6b2d5c"/>
+    <path d="M 130 66 Q 112 84 117 110 Q 122 128 130 128 Q 138 128 143 110 Q 148 84 130 66 Z" fill="#e0607a"/>
+    ${dots}
+    <!-- wasp -->
+    <g class="shim"><ellipse cx="108" cy="58" rx="3.2" ry="1.8" fill="#2a1a05"/><ellipse cx="106" cy="55.5" rx="2.4" ry="1.2" fill="rgba(220,235,255,.7)"/><ellipse cx="110" cy="55.5" rx="2.4" ry="1.2" fill="rgba(220,235,255,.7)"/></g>
+    <!-- olive branch -->
+    <path d="M 182 134 Q 222 96 262 80 Q 296 68 328 72" stroke="rgba(110,90,48,.95)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="204" cy="112" rx="10" ry="3" fill="#9aae6a" transform="rotate(-38 204 112)"/>
+    <ellipse cx="236" cy="92" rx="10" ry="3" fill="#8aa05a" transform="rotate(-28 236 92)"/>
+    <ellipse cx="270" cy="72" rx="10" ry="3" fill="#9aae6a" transform="rotate(-18 270 72)"/>
+    <ellipse cx="302" cy="66" rx="10" ry="3" fill="#8aa05a" transform="rotate(-8 302 66)"/>
+    <line x1="214" y1="104" x2="216" y2="116" stroke="rgba(110,90,48,.9)" stroke-width="1.2"/>
+    <ellipse cx="217" cy="122" rx="4.2" ry="5.8" fill="#6b8e3a"/>
+    <line x1="248" y1="86" x2="250" y2="98" stroke="rgba(110,90,48,.9)" stroke-width="1.2"/>
+    <ellipse cx="251" cy="105" rx="4.2" ry="5.8" fill="#6b8e3a"/>
+    <line x1="284" y1="72" x2="286" y2="84" stroke="rgba(110,90,48,.9)" stroke-width="1.2"/>
+    <ellipse cx="287" cy="91" rx="4.2" ry="5.8" fill="#2b2036"/>
+    <line x1="308" y1="68" x2="310" y2="78" stroke="rgba(110,90,48,.9)" stroke-width="1.2"/>
+    <ellipse cx="311" cy="85" rx="4.2" ry="5.8" fill="#2b2036"/>
+    <text x="62" y="156" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Figue entière</text>
+    <text x="130" y="156" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Figue coupée</text>
+    <text x="130" y="167" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">centaines de fleurs à l'intérieur</text>
+    <text x="255" y="156" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Olives</text>
+    <text x="255" y="167" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">amères à l'état cru</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="15" fill="rgba(212,168,67,.75)">وَالتِّينِ وَالزَّيْتُونِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">At-Tin : 1 — Par le figuier et l'olivier</text>
+    <text x="170" y="190" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Beaucoup de figuiers sont pollinisés par de minuscules guêpes spécialisées</text>
+  `);
+}
+
+/* Sc3 : diversity, pigments, pomegranate */
+function buildSc3(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,14,.3);
+  let arils='';
+  [[10,5,0],[20,9,0.3],[29,13,0.1]].forEach(([r,n,off])=>{
+    for(let i=0;i<n;i++){
+      const a=(i/n)*Math.PI*2+off;
+      arils+=`<circle cx="${(85+r*Math.cos(a)).toFixed(1)}" cy="${(106+r*Math.sin(a)).toFixed(1)}" r="4.2" fill="#d8334a"/><circle cx="${(85+r*Math.cos(a)-1).toFixed(1)}" cy="${(106+r*Math.sin(a)-1).toFixed(1)}" r="1.2" fill="rgba(255,255,255,.4)"/>`;
+    }
+  });
+  svgLayer(el,`
+    <circle cx="85" cy="106" r="44" fill="#a3262f"/>
+    <circle cx="85" cy="106" r="38" fill="#f1d9c8"/>
+    ${arils}
+    <text x="85" y="166" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">Grenade : des centaines</text>
+    <text x="85" y="177" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.8)" font-family="Lato">d'arilles (jus + graine)</text>
+    ${fruitSVG(205,96,17,'#7bb03a')}
+    ${fruitSVG(255,96,17,'#f0922b')}
+    ${fruitSVG(305,96,17,'#6b2d7a')}
+    <text x="205" y="132" text-anchor="middle" font-size="8" fill="rgba(160,220,120,.85)" font-family="Lato">Chlorophylle</text>
+    <text x="205" y="143" text-anchor="middle" font-size="8" fill="rgba(160,220,120,.55)" font-family="Lato">(vert)</text>
+    <text x="255" y="132" text-anchor="middle" font-size="8" fill="rgba(245,170,90,.85)" font-family="Lato">Caroténoïdes</text>
+    <text x="255" y="143" text-anchor="middle" font-size="8" fill="rgba(245,170,90,.55)" font-family="Lato">(jaune, orange)</text>
+    <text x="305" y="132" text-anchor="middle" font-size="8" fill="rgba(190,130,230,.85)" font-family="Lato">Anthocyanes</text>
+    <text x="305" y="143" text-anchor="middle" font-size="8" fill="rgba(190,130,230,.55)" font-family="Lato">(rouge, violet)</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">وَمِن كُلِّ الثَّمَرَاتِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">An-Nahl : 11 · Al-An'am : 141 — Semblables et dissemblables</text>
+    <text x="255" y="178" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Chaque fruit : sa propre palette</text>
+  `);
+}
+
+/* Sc4 : eat, give, do not waste */
+function buildSc4(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,14,.3);
+  const basket=(cx,s)=>`<path d="M ${cx-28*s} 128 L ${cx-20*s} 166 L ${cx+20*s} 166 L ${cx+28*s} 128 Z" fill="#8b5a2b" stroke="rgba(212,168,67,.3)" stroke-width="1"/><path d="M ${cx-24*s} 140 L ${cx+24*s} 140 M ${cx-22*s} 152 L ${cx+22*s} 152" stroke="rgba(60,35,12,.6)" stroke-width="1"/>`;
+  svgLayer(el,`
+    <!-- eat -->
+    ${basket(60,1)}
+    ${fruitSVG(46,122,9,'#d6453d')}
+    ${fruitSVG(62,118,9,'#f0922b')}
+    ${fruitSVG(77,123,9,'#7bb03a')}
+    <text x="60" y="183" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.75)">كُلُوا مِن ثَمَرِهِ</text>
+    <text x="60" y="195" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">Mangez</text>
+    <!-- give -->
+    ${basket(150,0.8)}
+    ${fruitSVG(140,124,7,'#d6453d')}
+    ${fruitSVG(152,121,7,'#f0922b')}
+    <text x="188" y="146" text-anchor="middle" font-size="16" fill="rgba(212,168,67,.55)">→</text>
+    ${basket(226,0.8)}
+    ${fruitSVG(217,124,7,'#d6453d')}
+    ${fruitSVG(229,121,7,'#f0922b')}
+    <text x="188" y="183" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.75)">وَآتُوا حَقَّهُ</text>
+    <text x="188" y="195" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">Donnez son dû</text>
+    <!-- waste -->
+    <circle cx="300" cy="138" r="17" fill="#6b4a2a"/>
+    <circle cx="294" cy="132" r="3" fill="rgba(30,18,8,.6)"/>
+    <circle cx="306" cy="144" r="3.4" fill="rgba(30,18,8,.6)"/>
+    <circle cx="303" cy="130" r="2" fill="rgba(30,18,8,.6)"/>
+    <path d="M 282 120 L 318 156 M 318 120 L 282 156" stroke="rgba(224,82,82,.8)" stroke-width="3" stroke-linecap="round"/>
+    <text x="300" y="183" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.75)">وَلَا تُسْرِفُوا</text>
+    <text x="300" y="195" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">≈ 1/3 gaspillé (FAO)</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">كُلُوا مِن ثَمَرِهِ إِذَا أَثْمَرَ وَآتُوا حَقَّهُ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-An'am : 141 — Mange, donne, ne gaspille pas</text>
+  `);
+}
+
+/* Sc5 : fruits of paradise / gratitude */
+function buildSc5(el){
+  el.style.background='linear-gradient(180deg,#02060f,#08121a,#0c1a10)';
+  addStars(el,40,.7);
+  for(let i=0;i<10;i++){
+    const f=document.createElement('div');f.className='firefly';
+    const sz=Math.random()*3+2;
+    f.style.cssText=`width:${sz}px;height:${sz}px;bottom:${30+Math.random()*120}px;left:${Math.random()*100}%;--ff:${(4+Math.random()*4).toFixed(1)}s;--ffd:${(Math.random()*5).toFixed(1)}s;--fx:${(Math.random()*20-10).toFixed(0)}px;--fy:-12px;--fx2:${(Math.random()*16-8).toFixed(0)}px;--fy2:-6px`;
+    el.appendChild(f);
+  }
+  let golden='';
+  [[130,96],[152,82],[176,76],[200,84],[218,100],[142,112],[166,102],[192,108],[210,118],[156,126],[184,124]].forEach(([x,y],i)=>{
+    golden+=`<g class="shim" style="animation-delay:${(i*0.3).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="11" fill="rgba(245,213,122,.18)"/><circle cx="${x}" cy="${y}" r="6" fill="#f5d57a"/><circle cx="${x-1.8}" cy="${y-1.8}" r="1.6" fill="rgba(255,255,255,.6)"/></g>`;
+  });
+  svgLayer(el,`
+    <rect x="0" y="176" width="340" height="24" fill="rgba(15,38,15,.95)"/>
+    <rect x="164" y="128" width="12" height="52" rx="3" fill="rgba(90,60,30,.95)"/>
+    <ellipse cx="170" cy="100" rx="58" ry="40" fill="#1e6b30" opacity=".9"/>
+    <ellipse cx="146" cy="116" rx="34" ry="24" fill="#14502a" opacity=".85"/>
+    <ellipse cx="196" cy="118" rx="34" ry="24" fill="#2d7a3a" opacity=".85"/>
+    ${golden}
+    <text x="62" y="120" text-anchor="middle" font-size="9" fill="rgba(180,200,230,.7)" font-family="Lato">Ici-bas :</text>
+    <text x="62" y="132" text-anchor="middle" font-size="9" fill="rgba(180,200,230,.7)" font-family="Lato">fruits de saison</text>
+    <text x="280" y="120" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Au Paradis :</text>
+    <text x="280" y="132" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">ni interrompus</text>
+    <text x="280" y="143" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">ni défendus</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">وَفَاكِهَةٍ كَثِيرَةٍ لَّا مَقْطُوعَةٍ وَلَا مَمْنُوعَةٍ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-Waqi'a : 32-33</text>
+    <text x="170" y="194" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.6)">لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ — Ibrahim : 7</text>
+  `);
+}
+
+const sceneFns=[buildSc0,buildSc1,buildSc2,buildSc3,buildSc4,buildSc5];
+sceneFns.forEach((fn,i)=>fn(document.getElementById('sc'+i)));
+
+/* ══ SLIDE DOTS ══ */
+const NSLIDES=6;
+const dotsEl=document.getElementById('slide-dots');
+for(let i=0;i<NSLIDES;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=(()=>{const n=i;return()=>goSlide(n);})();
+  dotsEl.appendChild(d);
+}
+let curSlide=0;
+function goSlide(n){
+  document.getElementById('sl-'+curSlide).classList.remove('active');
+  curSlide=n;
+  document.getElementById('sl-'+n).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>{ d.className='dot'+(i===n?' active':i<n?' done':''); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ QUIZ ══ */
+const Q=[
+  {
+    icon:'🍎',
+    q:"Dans la sourate Al-An'am verset 99, à quoi Allah nous invite-t-Il à propos des fruits ?",
+    opts:["À les ignorer","À les regarder quand ils fructifient et mûrissent","À les cueillir avant maturité","À les vendre au meilleur prix"],
+    ans:1,
+    fb:"Allah dit : « Regardez ses fruits lorsqu'ils fructifient et lorsqu'ils mûrissent ». L'invitation est à contempler, à réfléchir : derrière le passage du vert au mûr, il y a une transformation précise voulue par Allah.",
+    ayah:"« Regardez ses fruits lorsqu'ils fructifient et lorsqu'ils mûrissent. » — Al-An'am : 99"
+  },
+  {
+    icon:'🌡️',
+    q:"Quel gaz végétal déclenche la maturation de nombreux fruits (pomme, banane, tomate…) ?",
+    opts:["L'oxygène pur","L'éthylène","Le gaz carbonique","L'hélium"],
+    ans:1,
+    fb:"L'éthylène est une hormone végétale gazeuse qui déclenche la maturation de nombreux fruits : la chlorophylle s'efface, les sucres augmentent et la chair s'attendrit. La couleur sert en général de signal aux animaux qui mangeront le fruit et disperseront les graines.",
+    ayah:"« Regardez ses fruits lorsqu'ils fructifient et lorsqu'ils mûrissent. » — Al-An'am : 99"
+  },
+  {
+    icon:'🌿',
+    q:"Que dit Allah سبحانه و تعالى dans la sourate Ar-Ra'd verset 3 à propos de toutes sortes de fruits ?",
+    opts:["Qu'Allah y a placé deux éléments (une paire)","Qu'ils sont tous identiques","Qu'ils poussent sans eau","Qu'ils sont réservés aux rois"],
+    ans:0,
+    fb:"Le verset dit : « de toutes sortes de fruits, Il y a placé deux éléments (une paire) ». Les commentateurs y voient deux sortes (douce et acide, grosse et petite…) ou des couples mâle et femelle. Chaque fruit est en tout cas le résultat d'une rencontre entre pollen et ovule.",
+    ayah:"« Et de toutes sortes de fruits, Il y a placé deux éléments (une paire). » — Ar-Ra'd : 3"
+  },
+  {
+    icon:'🌴',
+    q:"Quelle particularité a le palmier-dattier ?",
+    opts:["Il a des pieds mâles et des pieds femelles distincts","Il donne des fruits sans fleurs","Il ne vit qu'un an","Il pousse uniquement sous l'eau"],
+    ans:0,
+    fb:"Le palmier-dattier a des pieds mâles et des pieds femelles distincts : seuls les pieds femelles portent les dattes, et les cultivateurs apportent traditionnellement le pollen du pied mâle jusqu'aux fleurs femelles.",
+    ayah:"« Et de toutes sortes de fruits, Il y a placé deux éléments (une paire). » — Ar-Ra'd : 3"
+  },
+  {
+    icon:'🫒',
+    q:"Par quels arbres Allah jure-t-Il au début de la sourate At-Tin ?",
+    opts:["Le grenadier et la vigne","Le figuier et l'olivier","Le palmier et le cèdre","Le pommier et l'oranger"],
+    ans:1,
+    fb:"La sourate At-Tin commence par : « Par le figuier et l'olivier ! ». Les commentateurs ont proposé plusieurs interprétations, mais ce serment attire l'attention sur deux arbres dont les fruits nourrissent l'humanité depuis des millénaires.",
+    ayah:"« Par le figuier et l'olivier ! » — At-Tin : 1"
+  },
+  {
+    icon:'🟣',
+    q:"Que contient une figue, botaniquement parlant ?",
+    opts:["Une seule grosse graine","Une poche creuse tapissée de centaines de minuscules fleurs","Uniquement de l'eau","Du pollen de palmier"],
+    ans:1,
+    fb:"Ce que l'on appelle « figue » est une poche creuse tapissée de centaines de minuscules fleurs. Chez de nombreuses espèces de figuiers (environ 750 espèces existent), la pollinisation est assurée par de minuscules guêpes spécialisées.",
+    ayah:"« Par le figuier et l'olivier ! » — At-Tin : 1"
+  },
+  {
+    icon:'♻️',
+    q:"Quelle consigne Allah ajoute-t-Il à « mangez de ses fruits » dans la sourate Al-An'am verset 141 ?",
+    opts:["Ne les partagez jamais","Ne gaspillez pas : Il n'aime pas les gaspilleurs","Ne mangez qu'à la nuit tombée","Ne les cultivez plus"],
+    ans:1,
+    fb:"Après « mangez de ses fruits » et « acquittez son dû le jour de la récolte », Allah ajoute : « ne gaspillez pas, Il n'aime pas les gaspilleurs ». Selon la FAO, environ un tiers des aliments produits dans le monde est perdu ou gaspillé.",
+    ayah:"« Mangez de ses fruits lorsqu'ils fructifient, acquittez son dû le jour de la récolte, et ne gaspillez pas. » — Al-An'am : 141"
+  },
+  {
+    icon:'🍇',
+    q:"Comment le Coran décrit-il les fruits du Paradis dans la sourate Al-Waqi'a : 32-33 ?",
+    opts:["Rares et saisonniers","Abondants, ni interrompus ni défendus","Réservés à certains seulement","Amers puis doux"],
+    ans:1,
+    fb:"Allah décrit des fruits « abondants, ni interrompus ni défendus » : contrairement aux fruits de ce monde, qui sont de saison, ceux du Paradis ne manqueront jamais et ne seront jamais interdits. Chaque fruit d'ici-bas peut devenir un rappel de la générosité d'Allah et une occasion de Le remercier.",
+    ayah:"« Et des fruits abondants, ni interrompus ni défendus. » — Al-Waqi'a : 32-33"
+  }
+];
+
+let cur=0,score=0,answered=false;
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderQ(){
+  answered=false;
+  const q=Q[cur];
+  document.getElementById('q-icon').textContent=q.icon;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('q-count').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('qprog').style.width=`${(cur/Q.length)*100}%`;
+  const opts=document.getElementById('options');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>pick(i);opts.appendChild(b);
+  });
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const q=Q[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+  if(i!==q.ans)document.querySelectorAll('.opt')[i].classList.add('wrong');
+  else score++;
+  document.getElementById('fb-text').textContent=q.fb;
+  document.getElementById('fb-ayah').textContent=q.ayah;
+  document.getElementById('fb-box').style.display='block';
+  document.getElementById('qnext').style.display='block';
+  document.getElementById('score-pill').textContent=`⭐ ${score}`;
+}
+document.getElementById('qnext').onclick=()=>{ cur++;if(cur>=Q.length)showEnd();else renderQ(); };
+function showEnd(){
+  document.getElementById('q-card').style.display='none';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='none';
+  const pct=score/Q.length;
+  let badge,title,msg;
+  if(pct===1){ badge='🌟';title='Exceptionnel — بارك الله فيك';msg="Tu as répondu correctement à toutes les questions ! La prochaine fois que tu croques dans un fruit, souviens-toi : une fleur fécondée, une maturation précise, une couleur, une saveur — tout est un don d'Allah. Dis bismillah, puis alhamdulillah."; }
+  else if(pct>=.625){ badge='🍎';title='Très bien — أحسنت';msg="Tu connais bien les signes d'Allah dans les fruits. Relis les leçons sur la figue et sur la consigne de ne pas gaspiller — de belles occasions de méditer et de remercier."; }
+  else { badge='🌱';title='Bon début — استمر في التعلم';msg="Chaque fruit est un petit cadeau plein de signes. Reprends les leçons, puis observe un fruit de près — sa couleur, sa chair, ses graines — et remercie Celui qui te l'offre."; }
+  document.getElementById('end-badge').textContent=badge;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-big').textContent=score;
+  document.getElementById('end-msg').textContent=msg;
+  document.getElementById('end-screen').style.display='block';
+  document.getElementById('qprog').style.width='100%';
+}
+function restartQuiz(){
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+}
+function reviewIntro(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  goSlide(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
