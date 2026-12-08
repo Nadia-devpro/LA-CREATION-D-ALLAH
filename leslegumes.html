@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Légumes — Un Signe de la Création d'Allah</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #030d1a;
+  --gold: #d4a843;
+  --gold-light: #f5d57a;
+  --silver-dim: #7a9bbf;
+  --white: #eef3ff;
+  --text: #d8e8ff;
+  --text-dim: #7a9bbf;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--night); color:var(--text); font-family:'Lato',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ══ HEADER ══ */
+#sky-header {
+  position:relative; width:100%; height:240px; overflow:hidden;
+  background:linear-gradient(180deg,#02060f 0%,#07111f 38%,#0b1c14 72%,#0f2210 100%);
+}
+.hstar { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--dur,3s) ease-in-out infinite var(--del,0s); }
+@keyframes twinkle { 0%,100%{ opacity:var(--op,.6); } 50%{ opacity:.04; } }
+#h-glow { position:absolute; bottom:0; left:0; right:0; height:140px; background:radial-gradient(ellipse at 50% 100%,rgba(120,190,90,.16),transparent 70%); }
+.sway { animation:swayK 5s ease-in-out infinite; }
+@keyframes swayK { 0%,100%{ transform:rotate(calc(var(--sw,2deg) * -1)); } 50%{ transform:rotate(var(--sw,2deg)); } }
+.firefly {
+  position:absolute; border-radius:50%;
+  background:rgba(200,245,150,.9);
+  box-shadow:0 0 7px 2px rgba(180,240,120,.45);
+  animation:fireflyFloat var(--ff,5s) ease-in-out infinite var(--ffd,0s);
+}
+@keyframes fireflyFloat {
+  0%,100%{ transform:translate(0,0); opacity:.3; }
+  25%{ transform:translate(var(--fx,8px),var(--fy,-10px)); opacity:.95; }
+  75%{ transform:translate(var(--fx2,-6px),var(--fy2,-5px)); opacity:.6; }
+}
+
+#sky-label {
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; z-index:5; padding:10px 30px;
+  background:radial-gradient(ellipse at center,rgba(3,13,26,.8) 0%,rgba(3,13,26,.5) 55%,transparent 100%);
+}
+#sky-label h1 { font-family:'Scheherazade New',serif; font-size:24px; color:var(--gold-light); text-shadow:0 0 20px rgba(212,168,67,.5); }
+#sky-label p { font-size:11px; color:var(--silver-dim); letter-spacing:2.5px; text-transform:uppercase; margin-top:3px; }
+
+/* ══ SCREENS ══ */
+#app { display:flex; flex-direction:column; min-height:100vh; }
+.screen { display:none; flex:1; }
+.screen.active { display:block; }
+
+/* ══ INTRO ══ */
+#intro-wrap { max-width:700px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#skip-intro { text-align:right; margin-bottom:1rem; }
+#skip-intro button { background:none; border:none; color:var(--text-dim); font-size:12px; cursor:pointer; letter-spacing:.5px; font-family:'Lato',sans-serif; text-decoration:underline; text-underline-offset:3px; }
+#skip-intro button:hover { color:var(--text); }
+#slide-dots { display:flex; justify-content:center; gap:8px; margin-bottom:2rem; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:background .3s,transform .3s; cursor:pointer; }
+.dot.active { background:var(--gold); transform:scale(1.3); }
+.dot.done { background:rgba(212,168,67,.4); }
+.slide { display:none; animation:slideIn .45s ease; }
+.slide.active { display:block; }
+@keyframes slideIn { from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+
+.scene-canvas {
+  width:100%; height:200px; border-radius:14px; margin-bottom:1.4rem;
+  overflow:hidden; position:relative; border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,#020a14,#0a1410);
+}
+
+/* ══ SCENE ANIMATIONS ══ */
+@keyframes shimmer { 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+.shim { animation:shimmer 3.2s ease-in-out infinite; }
+
+/* ── TEXT / LAYOUT ── */
+.slide-num { font-size:11px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; margin-bottom:.5rem; font-weight:700; }
+.slide h2 { font-family:'Scheherazade New',serif; font-size:22px; color:var(--gold-light); line-height:1.4; margin-bottom:.75rem; text-shadow:0 0 16px rgba(212,168,67,.3); }
+.slide-body { font-size:14.5px; line-height:1.75; color:var(--text); margin-bottom:1.1rem; }
+.ayah-box { background:rgba(212,168,67,.07); border-left:3px solid var(--gold); border-radius:0 10px 10px 0; padding:.85rem 1rem; margin-bottom:1.3rem; }
+.ayah-ar { font-family:'Scheherazade New',serif; font-size:17px; color:var(--gold); line-height:1.8; display:block; margin-bottom:.3rem; }
+.ayah-fr { font-size:13px; color:var(--silver-dim); font-style:italic; line-height:1.5; }
+.key-fact { display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:.85rem 1rem; margin-bottom:.75rem; }
+.key-fact-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.key-fact p { font-size:13.5px; line-height:1.6; color:var(--text); }
+.key-fact p strong { color:var(--gold-light); font-weight:700; }
+.slide-nav { display:flex; gap:10px; margin-top:1.5rem; }
+.btn-prev,.btn-next,.btn-quiz { padding:11px 24px; border-radius:10px; font-size:14px; font-family:'Lato',sans-serif; cursor:pointer; font-weight:700; letter-spacing:.3px; transition:background .2s,border-color .2s,transform .1s; }
+.btn-prev { background:transparent; border:1px solid rgba(255,255,255,.15); color:var(--text-dim); }
+.btn-prev:hover { background:rgba(255,255,255,.05); }
+.btn-next { flex:1; background:linear-gradient(135deg,rgba(212,168,67,.22),rgba(212,168,67,.1)); border:1px solid rgba(212,168,67,.5); color:var(--gold-light); }
+.btn-next:hover { background:linear-gradient(135deg,rgba(212,168,67,.35),rgba(212,168,67,.18)); border-color:rgba(212,168,67,.75); }
+.btn-quiz { flex:1; background:linear-gradient(135deg,rgba(58,173,114,.25),rgba(58,173,114,.1)); border:1px solid rgba(58,173,114,.5); color:#7de0b0; }
+.btn-quiz:hover { background:linear-gradient(135deg,rgba(58,173,114,.38),rgba(58,173,114,.2)); border-color:rgba(58,173,114,.75); }
+.btn-prev:active,.btn-next:active,.btn-quiz:active { transform:scale(.97); }
+
+/* ══ QUIZ ══ */
+#quiz-wrap { max-width:680px; margin:0 auto; padding:2rem 1.5rem 3rem; }
+#quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.4rem; }
+.score-pill { background:rgba(212,168,67,.13); border:1px solid rgba(212,168,67,.35); border-radius:20px; padding:5px 16px; font-size:13px; color:var(--gold); font-weight:700; }
+.prog-wrap { flex:1; margin:0 14px; height:4px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+#qprog { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:4px; transition:width .5s ease; width:0%; }
+.q-count { font-size:13px; color:var(--text-dim); white-space:nowrap; }
+#q-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:1.75rem; margin-bottom:1.2rem; }
+#q-icon { width:36px;height:36px;border-radius:10px;background:rgba(212,168,67,.14);border:1px solid rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:1rem; }
+#q-text { font-size:15.5px;line-height:1.65;color:var(--white);margin-bottom:1.4rem; }
+#options { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.opt { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:12px 14px; font-size:13.5px; color:var(--text); font-family:'Lato',sans-serif; cursor:pointer; text-align:left; line-height:1.4; transition:background .17s,border-color .17s,transform .1s; }
+.opt:hover:not(:disabled) { background:rgba(212,168,67,.1);border-color:rgba(212,168,67,.4);transform:translateY(-1px); }
+.opt:active:not(:disabled) { transform:scale(.98); }
+.opt.correct { background:rgba(58,173,114,.18);border-color:rgba(58,173,114,.6);color:#7de0b0; }
+.opt.wrong   { background:rgba(224,82,82,.15); border-color:rgba(224,82,82,.5);color:#f5a0a0; }
+.opt:disabled { cursor:default; }
+#fb-box { background:rgba(212,168,67,.07); border:1px solid rgba(212,168,67,.2); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.2rem; display:none; animation:fadeUp .35s ease; }
+#fb-text { font-size:14px;line-height:1.7;color:var(--text);margin-bottom:.7rem; }
+#fb-ayah { font-family:'Scheherazade New',serif; font-size:15px; color:var(--gold); border-left:2px solid var(--gold); padding-left:12px; line-height:1.7; }
+#qnext { width:100%; padding:13px; background:linear-gradient(135deg,rgba(212,168,67,.2),rgba(212,168,67,.08)); border:1px solid rgba(212,168,67,.45); border-radius:10px; color:var(--gold-light); font-family:'Lato',sans-serif; font-size:15px; font-weight:700; cursor:pointer; display:none; letter-spacing:.4px; transition:background .2s,border-color .2s; }
+#qnext:hover { background:linear-gradient(135deg,rgba(212,168,67,.32),rgba(212,168,67,.16));border-color:rgba(212,168,67,.7); }
+#end-screen { display:none;text-align:center;padding:2.5rem 1rem;animation:fadeUp .5s ease; }
+#end-badge { width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.2),rgba(212,168,67,.04));border:2px solid rgba(212,168,67,.5);margin:0 auto 1.4rem;display:flex;align-items:center;justify-content:center;font-size:36px; }
+#end-title { font-family:'Scheherazade New',serif;font-size:22px;color:var(--gold-light);margin-bottom:.5rem; }
+#end-big { font-size:52px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:.4rem; }
+#end-sub { font-size:13px;color:var(--text-dim);margin-bottom:.5rem; }
+#end-msg { font-size:14px;color:var(--text);line-height:1.65;max-width:400px;margin:0 auto 2rem; }
+.end-btns { display:flex;gap:10px;justify-content:center;flex-wrap:wrap; }
+#restart-btn,#review-btn { padding:11px 28px; border-radius:10px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:background .2s,border-color .2s; }
+#restart-btn { background:transparent;border:1px solid rgba(212,168,67,.5);color:var(--gold); }
+#restart-btn:hover { background:rgba(212,168,67,.12);border-color:rgba(212,168,67,.8); }
+#review-btn { background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text-dim); }
+#review-btn:hover { background:rgba(255,255,255,.06); }
+@keyframes fadeUp { from{ opacity:0;transform:translateY(10px); } to{ opacity:1;transform:translateY(0); } }
+@media(max-width:480px){
+  #options{ grid-template-columns:1fr; }
+  .slide h2{ font-size:19px; }
+  #sky-label h1{ font-size:20px; }
+  #sky-label{ padding:8px 14px; }
+  #intro-wrap,#quiz-wrap{ padding:1.4rem 1rem 2.5rem; }
+  .slide-nav{ flex-direction:column; }
+  .btn-prev{ order:2; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HEADER ══ -->
+<div id="sky-header">
+  <div id="hstars"></div>
+  <div id="h-glow"></div>
+  <div id="h-garden"></div>
+  <div id="h-fireflies"></div>
+  <div id="sky-label">
+    <h1>الْخَضْرَوَاتُ — آيَةٌ مِنْ آيَاتِ اللهِ</h1>
+    <p>Les Légumes — Un Signe de la Création d'Allah</p>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen active">
+  <div id="intro-wrap">
+    <div id="skip-intro"><button onclick="startQuiz()">Passer directement au quiz →</button></div>
+    <div id="slide-dots"></div>
+
+    <!-- SLIDE 0 : Le vert -->
+    <div class="slide active" id="sl-0">
+      <div class="scene-canvas" id="sc0"></div>
+      <div class="slide-num">Leçon 1 · 6 leçons</div>
+      <h2>Le Vert qui Sort de la Terre — خَضِرًا</h2>
+      <p class="slide-body">
+        Allah rappelle qu'Il fait descendre l'eau du ciel et qu'Il fait sortir par elle la végétation de toute chose,
+        puis <strong style="color:var(--gold-light)">« d'une plante verte » (khadir)</strong>.
+        Ce vert, c'est celui des feuilles, où la plante transforme la lumière en nourriture.
+        Les légumes que nous mangeons sont, selon les cas, des <strong style="color:var(--gold-light)">racines, des feuilles, des fleurs, des fruits, des graines ou des bulbes</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ وَهُوَ الَّذِي أَنزَلَ مِنَ السَّمَاءِ مَاءً فَأَخْرَجْنَا بِهِ نَبَاتَ كُلِّ شَيْءٍ فَأَخْرَجْنَا مِنْهُ خَضِرًا ﴾</span>
+        <span class="ayah-fr">« Et c’est Lui qui, du ciel, a fait descendre l’eau. Puis, par elle, Nous fîmes germer toute plante, de quoi Nous fîmes sortir une verdure (plante verte, du vert) » — Al-An'am : 99</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🥬</span>
+        <p>Les feuilles vertes (épinard, laitue, persil…) contiennent de la <strong>chlorophylle</strong> : elle capte la lumière du soleil et permet à la plante de fabriquer ses sucres à partir d'eau et de gaz carbonique.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🥕</span>
+        <p>On mange la <strong>racine</strong> de la carotte, la <strong>feuille</strong> de l'épinard, la <strong>fleur</strong> du brocoli, le <strong>bulbe</strong> de l'oignon, la <strong>graine</strong> du petit pois… et la tomate est, botaniquement, un <strong>fruit</strong>. Toutes les parties d'une plante peuvent nourrir l'homme.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-next" onclick="goSlide(1)">Suivant → Une Provision pour Vous et Votre Bétail</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 : Pour vous et votre bétail -->
+    <div class="slide" id="sl-1">
+      <div class="scene-canvas" id="sc1"></div>
+      <div class="slide-num">Leçon 2 · 6 leçons</div>
+      <h2>Une Provision pour Vous et Votre Bétail — مَتَاعًا لَّكُمْ وَلِأَنْعَامِكُمْ</h2>
+      <p class="slide-body">
+        Dans la sourate 'Abasa, après le grain et le raisin, Allah cite le <strong style="color:var(--gold-light)">qadb</strong>
+        (les herbes et plantes fraîches que l'on coupe), l'olivier, le palmier, les jardins touffus, les fruits et les pâturages,
+        puis conclut : <strong style="color:var(--gold-light)">une jouissance pour vous et pour votre bétail</strong>.
+        La même végétation nourrit les hommes et les animaux.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar"> فَلْيَنظُرِ ٱلْإِنسَـٰنُ إِلَىٰ طَعَامِهِۦٓ ٢٤ أَنَّا صَبَبْنَا ٱلْمَآءَ صَبًّا ٢٥ ثُمَّ شَقَقْنَا ٱلْأَرْضَ شَقًّا ٢٦ فَأَنۢبَتْنَا فِيهَا حَبًّا ٢٧ وَعِنَبًا وَقَضْبًا ٢٨ وَزَيْتُونًا وَنَخْلًا ٢٩ وَحَدَآئِقَ غُلْبًا ٣٠ وَفَـٰكِهَةً وَأَبًّا ٣١ مَّتَـٰعًا لَّكُمْ وَلِأَنْعَـٰمِكُمْ ٣٢ </span>
+        <span class="ayah-fr">« Que l’homme considère donc sa nourriture. C’est Nous qui versons l’eau abondante. Puis Nous fendons la terre par fissure. Et y faisons pousser grains, vignobles et légumes, oliviers et palmiers, jardins touffus, fruits et herbages, pour votre jouissance vous et vos bestiaux. » — 'Abasa : 24-32</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🐑</span>
+        <p>Les <strong>ruminants</strong> (moutons, vaches, chèvres) savent digérer la cellulose de l'herbe grâce aux micro-organismes de leur panse — ce que l'être humain ne sait pas faire. L'herbe que nous ne pouvons pas manger devient pour eux une nourriture.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🔗</span>
+        <p>À la base de presque toutes les chaînes alimentaires terrestres, il y a des <strong>plantes vertes</strong> : sans elles, ni légumes, ni lait, ni viande. Une même pluie, une même terre, et des provisions pour des milliards d'êtres vivants.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(0)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(2)">Suivant → Des Plantes de Toutes Sortes</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : Diversité -->
+    <div class="slide" id="sl-2">
+      <div class="scene-canvas" id="sc2"></div>
+      <div class="slide-num">Leçon 3 · 6 leçons</div>
+      <h2>Des Plantes de Toutes Sortes — أَزْوَاجًا مِّن نَّبَاتٍ شَتَّىٰ</h2>
+      <p class="slide-body">
+        Allah a fait de la terre un berceau, y a tracé des chemins et a fait descendre l'eau, par laquelle Il fait sortir
+        <strong style="color:var(--gold-light)">des sortes de plantes variées</strong> :
+        « Mangez et faites paître votre bétail ». Cette variété se voit dans l'assiette :
+        des couleurs, des textures et des saveurs qui n'ont presque rien en commun,
+        nées pourtant de la même eau.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar"> ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ مَهْدًا وَسَلَكَ لَكُمْ فِيهَا سُبُلًا وَأَنزَلَ مِنَ ٱلسَّمَآءِ مَآءً فَأَخْرَجْنَا بِهِۦٓ أَزْوَٰجًا مِّن نَّبَاتٍ شَتَّىٰ ٥٣ كُلُوا۟ وَٱرْعَوْا۟ أَنْعَـٰمَكُمْ ۗ إِنَّ فِى ذَٰلِكَ لَـَٔايَـٰتٍ لِّأُو۟لِى ٱلنُّهَىٰ ٥٤ </span>
+        <span class="ayah-fr">« C’est Lui qui vous a assigné la terre comme berceau et vous y a tracé des chemins; et qui du ciel a fait descendre de l’eau avec laquelle Nous faisons germer des couples de plantes de toutes sortes."Mangez et faites paître votre bétail !" Voilà bien là des signes pour les doués d’intelligence. » — Ta-Ha : 53-54</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🌈</span>
+        <p>Les couleurs des légumes viennent de <strong>pigments</strong> : les caroténoïdes (carotte, orange), les anthocyanes (chou rouge, violet), les bétalaïnes (betterave, rouge profond) et la chlorophylle (épinard, vert). Manger « de toutes les couleurs », c'est goûter à cette palette.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🧅</span>
+        <p>Quand on coupe un oignon, il libère un <strong>composé soufré</strong> qui irrite les yeux et fait pleurer ; l'ail écrasé forme de l'allicine, d'où son odeur piquante. Ces saveurs fortes sont des défenses chimiques de la plante — que l'homme a appris à apprécier.</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(1)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(3)">Suivant → La Courge de Yunus</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : Courge -->
+    <div class="slide" id="sl-3">
+      <div class="scene-canvas" id="sc3"></div>
+      <div class="slide-num">Leçon 4 · 6 leçons</div>
+      <h2>La Courge de Yunus — يَقْطِينٍ</h2>
+      <p class="slide-body">
+        Après son épreuve, Yunus عليه السلام fut déposé sur une terre nue, malade.
+        Allah fit alors pousser sur lui une plante de <strong style="color:var(--gold-light)">yaqtîn</strong>.
+        Selon de nombreux commentateurs, il s'agit d'une <strong style="color:var(--gold-light)">courge</strong>
+        (ou d'une plante de la même famille), aux larges feuilles qui donnent de l'ombre et dont le fruit nourrit.
+        Un légume devient ici un signe de la <strong style="color:var(--gold-light)">sollicitude d'Allah</strong> envers Son serviteur.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ فَنَبَذْنَاهُ بِالْعَرَاءِ وَهُوَ سَقِيمٌ وَأَنبَتْنَا عَلَيْهِ شَجَرَةً مِّن يَقْطِينٍ ﴾</span>
+        <span class="ayah-fr">« Nous le jetâmes sur la terre nue, le corps épuisé. Et Nous fîmes pousser au-dessus de lui un plant de courge (yaqtîn). » — As-Saffat : 145-146</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🎃</span>
+        <p>Les courges (famille des <strong>cucurbitacées</strong>) poussent très vite et portent de <strong>très larges feuilles</strong> qui couvrent le sol d'ombre. Une citrouille géante peut grossir de plusieurs kilos par jour, et les records dépassent une tonne.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🍽️</span>
+        <p> Un tailleur invita le Messager d'Allah (ﷺ) à un repas qu'il avait préparé. Anas رضی اللہ عنہ raconte que j'accompagnai le Messager d'Allah (ﷺ) et le vis chercher à manger les morceaux de courge des différents côtés du plat.<strong> Depuis ce jour, j'aime manger de la courge. </strong>`Umar bin Abi Salama rapporte : Le Prophète (ﷺ) m'a dit : « Mange avec ta main droite. » (Sahih Bukhari no. 5379)</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(2)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(4)">Suivant → Concombres, Lentilles, Oignons</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 : Al-Baqara 61 -->
+    <div class="slide" id="sl-4">
+      <div class="scene-canvas" id="sc4"></div>
+      <div class="slide-num">Leçon 5 · 6 leçons</div>
+      <h2>Concombres, Lentilles, Oignons — بَقْلِهَا وَقِثَّائِهَا وَعَدَسِهَا وَبَصَلِهَا</h2>
+      <p class="slide-body">
+        C'est le seul verset qui nomme explicitement des légumes : <strong style="color:var(--gold-light)">les herbes, les concombres,
+        l'ail (ou le blé, selon les commentateurs), les lentilles et les oignons</strong>.
+        Les Bani Israïl, qui recevaient la manne et les cailles, demandèrent ces aliments ordinaires.
+        Le reproche ne vise pas ces légumes — ce sont des bienfaits d'Allah — mais
+        <strong style="color:var(--gold-light)">l'attitude de ceux qui se plaignaient de ce qu'ils avaient reçu</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿  قُلْتُمْ يَـٰمُوسَىٰ لَن نَّصْبِرَ عَلَىٰ طَعَامٍ وَٰحِدٍ فَٱدْعُ لَنَا رَبَّكَ يُخْرِجْ لَنَا مِمَّا تُنۢبِتُ ٱلْأَرْضُ مِنۢ بَقْلِهَا وَقِثَّآئِهَا وَفُومِهَا وَعَدَسِهَا وَبَصَلِهَا ۖ ﴾</span>
+        <span class="ayah-fr">« " Ô Moïse, nous ne pouvons plus tolérer une seule nourriture. Prie donc ton Seigneur pour qu’Il nous fasse sortir de la terre ce qu’elle fait pousser, de ses légumes, ses concombres, son ail (ou blé), ses lentilles et ses oignons!" — Al-Baqara : 61</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🫘</span>
+        <p>Les <strong>lentilles</strong> contiennent environ <strong>25 % de protéines</strong>. Comme les autres légumineuses, leurs racines abritent des bactéries (dans de petites nodosités) qui fixent l'azote de l'air et enrichissent le sol.</p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🧄</span>
+        <p>L'<strong>ail</strong> et l'<strong>oignon</strong> ne sont pas interdits : le Prophète ﷺ a précisé qu'il s'agit de plantes dont il n'aimait pas l'odeur, et il a demandé à celui qui en avait mangé <strong>crus</strong> de ne pas s'approcher de la mosquée, par égard pour les autres fidèles.« Que celui qui a mangé de l’oignon, de l’ail ou du poireau ne fréquente pas notre mosquée car ce qui nuit aux humains nuit aux anges »
+[Mouslim].
+(Ryad As Salihine Hadith n°1703)</p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(3)">← Précédent</button>
+        <button class="btn-next" onclick="goSlide(5)">Suivant → Manger avec Reconnaissance</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 : Gratitude -->
+    <div class="slide" id="sl-5">
+      <div class="scene-canvas" id="sc5"></div>
+      <div class="slide-num">Leçon 6 · 6 leçons</div>
+      <h2>Manger avec Reconnaissance — وَاشْكُرُوا لِلَّهِ</h2>
+      <p class="slide-body">
+        Un simple plat de légumes peut devenir un acte d'adoration : on le commence au nom d'Allah,
+        on le savoure sans se plaindre, et on termine en <strong style="color:var(--gold-light)">Le remerciant</strong>.
+        Le Coran invite les croyants à manger des bonnes choses et à remercier Allah.
+        Ce qui paraît ordinaire — une lentille, un concombre, une feuille de laitue — est
+        <strong style="color:var(--gold-light)">un don d'Allah</strong>.
+      </p>
+      <div class="ayah-box">
+        <span class="ayah-ar">﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا كُلُوا مِن طَيِّبَاتِ مَا رَزَقْنَاكُمْ وَاشْكُرُوا لِلَّهِ إِن كُنتُمْ إِيَّاهُ تَعْبُدُونَ ﴾</span>
+        <span class="ayah-fr">« Ô vous qui croyez ! Mangez des bonnes choses que Nous vous avons attribuées, et remerciez Allah, si c'est Lui que vous adorez. » — Al-Baqara : 172</span>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🤲</span>
+        <p>À la fin du repas, le Prophète ﷺ disait : <strong>الْحَمْـدُ للهِ حَمْـداً كَثـيراً طَيِّـباً مُبـارَكاً فيه، غَيْرَ مَكْفِيٍّ وَلا مُوَدَّعٍ وَلا مُسْتَغْـنىً عَنْـهُ رَبُّـنا</strong> — « Louange à Allah, d'une louange abondante, pure et bénie, qui n'est ni suffisante à elle seule, ni délaissée, ni dont on puisse se passer, ô notre Seigneur. » </p>
+      </div>
+      <div class="key-fact">
+        <span class="key-fact-icon">🍲</span>
+        <p>Abu Hurayra (qu'Allah l'agrée) rapporte que le Prophète ﷺ <strong>ne critiquait jamais un plat</strong> : s'il l'aimait, il le mangeait ; sinon, il le laissait. (Rapporté par Al-Bukhari et Muslim) <strong>Médite sur la générosité d'Allah.</strong></p>
+      </div>
+      <div class="slide-nav">
+        <button class="btn-prev" onclick="goSlide(4)">← Précédent</button>
+        <button class="btn-quiz" onclick="startQuiz()">🎯 Tester mes connaissances →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="screen-quiz" class="screen">
+  <div id="quiz-wrap">
+    <div id="quiz-header">
+      <div class="score-pill" id="score-pill">⭐ 0</div>
+      <div class="prog-wrap"><div id="qprog"></div></div>
+      <div class="q-count" id="q-count">1 / 8</div>
+    </div>
+    <div id="q-card">
+      <div id="q-icon">🥬</div>
+      <div id="q-text"></div>
+      <div id="options"></div>
+    </div>
+    <div id="fb-box">
+      <div id="fb-text"></div>
+      <div id="fb-ayah"></div>
+    </div>
+    <button id="qnext">Question suivante →</button>
+    <div id="end-screen">
+      <div id="end-badge"></div>
+      <div id="end-title"></div>
+      <div id="end-big"></div>
+      <div id="end-sub">points sur 8</div>
+      <div id="end-msg"></div>
+      <div class="end-btns">
+        <button id="restart-btn" onclick="restartQuiz()">↺ Recommencer le quiz</button>
+        <button id="review-btn" onclick="reviewIntro()">📖 Revoir les leçons</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ══ HELPERS ══ */
+function addStars(el,count,maxOp){
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    const z=Math.random()*2+.4;
+    s.style.cssText=`position:absolute;border-radius:50%;background:#fff;width:${z}px;height:${z}px;top:${Math.random()*40}%;left:${Math.random()*100}%;opacity:${(.05+Math.random()*(maxOp||.4)).toFixed(2)};animation:shimmer ${(2+Math.random()*4).toFixed(1)}s ease-in-out infinite ${(Math.random()*4).toFixed(1)}s`;
+    el.appendChild(s);
+  }
+}
+
+function svgLayer(el,inner){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 340 200');svg.setAttribute('width','100%');svg.setAttribute('height','200');
+  svg.style.cssText='position:absolute;inset:0;pointer-events:none';
+  svg.innerHTML=inner;
+  el.appendChild(svg);
+}
+
+function vegMarkup(t,x,b,s){
+  let o='';
+  if(t===0){ // carrot tops
+    o+=`<ellipse cx="${x}" cy="${b-1}" rx="${4*s}" ry="${3*s}" fill="#e8872a"/>`;
+    [-14,-6,0,7,14].forEach((a,i)=>{
+      o+=`<path d="M ${x} ${b-2} Q ${x+a*0.5} ${b-22*s} ${x+a} ${b-(34+(i%2)*8)*s}" stroke="#3e9a4a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    });
+  } else if(t===1){ // lettuce
+    for(let k=0;k<7;k++){
+      o+=`<ellipse cx="${x}" cy="${b-12*s-9*s}" rx="${5*s}" ry="${10*s}" fill="${k%2?'#5fb85a':'#7cca6a'}" opacity=".92" transform="rotate(${k*51} ${x} ${b-12*s})"/>`;
+    }
+  } else if(t===2){ // tomato plant
+    o+=`<path d="M ${x} ${b} Q ${x+3} ${b-24*s} ${x} ${b-46*s}" stroke="#3e8a3a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    [[-8,-34],[8,-26],[-7,-16],[7,-40]].forEach(([dx,dy])=>{
+      o+=`<ellipse cx="${x+dx*s}" cy="${b+dy*s}" rx="${6*s}" ry="${3*s}" fill="#3a9a46" transform="rotate(${dx>0?-25:25} ${x+dx*s} ${b+dy*s})"/>`;
+    });
+    [[-6,-28],[7,-18],[-3,-9]].forEach(([dx,dy])=>{
+      o+=`<circle cx="${x+dx*s}" cy="${b+dy*s}" r="${5*s}" fill="#d6453d"/><circle cx="${x+dx*s-1.3*s}" cy="${b+dy*s-1.3*s}" r="${1.3*s}" fill="rgba(255,255,255,.35)"/>`;
+    });
+  } else if(t===3){ // onion greens
+    [-10,-4,2,8].forEach((a,i)=>{
+      o+=`<path d="M ${x} ${b-3} Q ${x+a} ${b-24*s} ${x+a*1.4} ${b-(38+(i%2)*6)*s}" stroke="#6cc06a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    });
+    o+=`<ellipse cx="${x}" cy="${b-3}" rx="${5*s}" ry="${4*s}" fill="#e7dcc0"/>`;
+  } else { // pumpkin
+    o+=`<ellipse cx="${x}" cy="${b-8*s}" rx="${14*s}" ry="${10*s}" fill="#e8872a"/>`;
+    o+=`<path d="M ${x-5*s} ${b-17*s} Q ${x-9*s} ${b-8*s} ${x-5*s} ${b+1*s} M ${x+5*s} ${b-17*s} Q ${x+9*s} ${b-8*s} ${x+5*s} ${b+1*s}" stroke="rgba(160,70,10,.55)" stroke-width="1.2" fill="none"/>`;
+    o+=`<path d="M ${x} ${b-18*s} q 2 -5 5 -6" stroke="#5a7a2a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    o+=`<ellipse cx="${x+15*s}" cy="${b-14*s}" rx="${9*s}" ry="${5*s}" fill="#3a9a46" transform="rotate(-25 ${x+15*s} ${b-14*s})"/>`;
+  }
+  return o;
+}
+
+/* ══ HEADER ══ */
+(function(){
+  const sb=document.getElementById('hstars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='hstar';
+    const z=Math.random()*2+.4;
+    s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*50}%;left:${Math.random()*100}%;--op:${(.1+Math.random()*.55).toFixed(2)};--dur:${(2+Math.random()*5).toFixed(1)}s;--del:${(Math.random()*6).toFixed(1)}s;opacity:${(.1+Math.random()*.55).toFixed(2)}`;
+    sb.appendChild(s);
+  }
+  // vegetable garden
+  let inner='<rect x="0" y="186" width="700" height="14" fill="rgba(60,40,20,.95)"/><path d="M 0 188 L 700 188" stroke="rgba(100,70,35,.7)" stroke-width="1"/>';
+  for(let i=0;i<24;i++){
+    const x=16+i*29+(Math.random()*8-4);
+    const t=i%5;
+    const s=(0.9+Math.random()*0.5);
+    inner+=`<g class="sway" style="transform-origin:${x.toFixed(1)}px 188px;--sw:${(0.8+Math.random()*1.4).toFixed(1)}deg;animation-duration:${(4+Math.random()*3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(2)}s">${vegMarkup(t,x.toFixed(1)*1,188,s)}</g>`;
+  }
+  const hg=document.getElementById('h-garden');
+  hg.style.cssText='position:absolute;bottom:0;left:0;width:100%;height:200px';
+  hg.innerHTML=`<svg width="100%" height="200" viewBox="0 0 700 200" preserveAspectRatio="xMidYMax slice" style="position:absolute;bottom:0;left:0">${inner}</svg>`;
+  // fireflies
+  const fw=document.getElementById('h-fireflies');
+  for(let i=0;i<14;i++){
+    const f=document.createElement('div');f.className='firefly';
+    const sz=Math.random()*3+2;
+    f.style.cssText=`width:${sz}px;height:${sz}px;bottom:${30+Math.random()*130}px;left:${Math.random()*100}%;--ff:${(4+Math.random()*4).toFixed(1)}s;--ffd:${(Math.random()*5).toFixed(1)}s;--fx:${(Math.random()*20-10).toFixed(0)}px;--fy:${(-(8+Math.random()*12)).toFixed(0)}px;--fx2:${(Math.random()*16-8).toFixed(0)}px;--fy2:${(-(4+Math.random()*8)).toFixed(0)}px`;
+    fw.appendChild(f);
+  }
+})();
+
+/* ══ SCENES ══ */
+
+/* Sc0 : parts of the plant we eat */
+function buildSc0(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,16,.35);
+  svgLayer(el,`
+    <!-- carrot : root -->
+    <path d="M 30 62 Q 24 52 20 46 M 30 62 Q 30 50 30 42 M 30 62 Q 36 52 40 46" stroke="#3e9a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <polygon points="22,62 38,62 30,114" fill="#f0922b"/>
+    <path d="M 25 76 L 31 76 M 27 90 L 33 90" stroke="rgba(160,70,10,.5)" stroke-width="1.2"/>
+    <!-- spinach : leaf -->
+    <ellipse cx="87" cy="84" rx="17" ry="26" fill="#2f8f3f"/>
+    <path d="M 87 110 L 87 60" stroke="#7bc27d" stroke-width="1.6"/>
+    <path d="M 87 94 L 77 84 M 87 94 L 97 84 M 87 80 L 79 71 M 87 80 L 95 71" stroke="rgba(123,194,125,.7)" stroke-width="1"/>
+    <path d="M 87 110 L 87 122" stroke="#7bc27d" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- broccoli : flower -->
+    <rect x="140" y="92" width="8" height="22" rx="2" fill="#a6d27a"/>
+    <circle cx="134" cy="86" r="10" fill="#2f8f3f"/><circle cx="144" cy="78" r="11" fill="#3aa04a"/><circle cx="154" cy="86" r="10" fill="#2f8f3f"/><circle cx="144" cy="89" r="9" fill="#3aa04a"/>
+    <!-- tomato : fruit -->
+    <circle cx="201" cy="92" r="20" fill="#d6453d"/>
+    <circle cx="194" cy="85" r="5" fill="rgba(255,255,255,.28)"/>
+    <path d="M 201 73 l -7 4 M 201 73 l 7 4 M 201 73 l 0 8 M 201 73 l -4 -6" stroke="#3e9a4a" stroke-width="2" stroke-linecap="round"/>
+    <!-- pea : seed -->
+    <ellipse cx="258" cy="92" rx="27" ry="10" fill="#4aa84a" transform="rotate(-20 258 92)"/>
+    <circle cx="244" cy="98" r="5.2" fill="#a6e07a"/><circle cx="254" cy="93" r="5.2" fill="#b6ea8a"/><circle cx="264" cy="88" r="5.2" fill="#a6e07a"/><circle cx="274" cy="83" r="5.2" fill="#b6ea8a"/>
+    <!-- onion : bulb -->
+    <path d="M 315 70 Q 312 62 316 56" stroke="#6cc06a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="315" cy="94" rx="16" ry="19" fill="#a85b8a"/>
+    <path d="M 305 88 Q 315 100 325 88" stroke="rgba(255,255,255,.25)" stroke-width="1.2" fill="none"/>
+    <path d="M 310 113 L 308 120 M 315 113 L 315 121 M 320 113 L 322 120" stroke="#e7dcc0" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- labels -->
+    <text x="30" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Carotte</text>
+    <text x="30" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">racine</text>
+    <text x="87" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Épinard</text>
+    <text x="87" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">feuille</text>
+    <text x="144" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Brocoli</text>
+    <text x="144" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">fleur</text>
+    <text x="201" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Tomate</text>
+    <text x="201" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">fruit</text>
+    <text x="258" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Petit pois</text>
+    <text x="258" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">graine</text>
+    <text x="315" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Oignon</text>
+    <text x="315" y="147" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">bulbe</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">فَأَخْرَجْنَا مِنْهُ خَضِرًا</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-An'am : 99 — Du vert sorti de la plante</text>
+    <text x="170" y="178" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.45)" font-family="Lato">Toutes les parties d'une plante peuvent nourrir l'homme</text>
+  `);
+}
+
+/* Sc1 : for you and your livestock */
+function buildSc1(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,16,.35);
+  svgLayer(el,`
+    <!-- basket -->
+    <path d="M 27 128 L 35 166 L 75 166 L 83 128 Z" fill="#8b5a2b" stroke="rgba(212,168,67,.3)" stroke-width="1"/>
+    <path d="M 31 142 L 79 142 M 33 154 L 77 154" stroke="rgba(60,35,12,.6)" stroke-width="1"/>
+    <polygon points="38,128 46,128 42,102" fill="#f0922b"/>
+    <path d="M 42 102 Q 38 94 36 90 M 42 102 Q 42 92 42 88 M 42 102 Q 46 94 48 90" stroke="#3e9a4a" stroke-width="1.4" fill="none"/>
+    <ellipse cx="58" cy="116" rx="9" ry="12" fill="#7cca6a"/>
+    <ellipse cx="68" cy="120" rx="6" ry="9" fill="#5fb85a"/>
+    <text x="55" y="183" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Pour vous</text>
+    <!-- plants in the middle -->
+    <path d="M 160 166 Q 154 140 148 126 M 170 166 Q 170 138 170 118 M 180 166 Q 186 140 192 126 M 165 166 Q 162 146 158 134 M 175 166 Q 178 146 182 134" stroke="#3e9a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="170" cy="150" rx="22" ry="10" fill="#5fb85a" opacity=".85"/>
+    <text x="170" y="183" text-anchor="middle" font-size="9" fill="rgba(160,220,120,.85)" font-family="Lato">Un seul champ</text>
+    <text x="112" y="150" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.55)">←</text>
+    <text x="228" y="150" text-anchor="middle" font-size="14" fill="rgba(212,168,67,.55)">→</text>
+    <!-- sheep -->
+    <circle cx="270" cy="128" r="9" fill="#efece2"/><circle cx="284" cy="122" r="9" fill="#efece2"/><circle cx="298" cy="124" r="9" fill="#efece2"/><circle cx="305" cy="134" r="8" fill="#efece2"/><circle cx="266" cy="140" r="8" fill="#efece2"/>
+    <ellipse cx="286" cy="136" rx="26" ry="15" fill="#e6e3d8"/>
+    <circle cx="316" cy="140" r="8" fill="#3a3028"/>
+    <path d="M 272 148 L 272 164 M 282 150 L 282 164 M 294 150 L 294 164 M 302 148 L 302 164" stroke="#3a3028" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 318 166 q 2 -8 4 -10 M 324 166 q 0 -8 2 -12" stroke="#3e9a4a" stroke-width="1.6" fill="none"/>
+    <text x="290" y="183" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Pour votre bétail</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">مَّتَاعًا لَّكُمْ وَلِأَنْعَامِكُمْ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">'Abasa : 32 — Une jouissance pour vous et votre bétail</text>
+    <text x="170" y="196" text-anchor="middle" font-size="7.5" fill="rgba(212,168,67,.4)" font-family="Lato">Les ruminants digèrent la cellulose grâce aux micro-organismes de leur panse</text>
+  `);
+}
+
+/* Sc2 : diversity of colours and flavours */
+function buildSc2(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,14,.3);
+  svgLayer(el,`
+    <!-- carrot -->
+    <path d="M 40 58 Q 34 48 30 42 M 40 58 Q 40 46 40 38 M 40 58 Q 46 48 50 42" stroke="#3e9a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <polygon points="32,58 48,58 40,110" fill="#f0922b"/>
+    <!-- red cabbage -->
+    <circle cx="105" cy="86" r="22" fill="#7a2f78"/>
+    <path d="M 105 66 Q 88 80 100 94 Q 112 104 120 90" stroke="rgba(230,170,230,.5)" stroke-width="1.4" fill="none"/>
+    <path d="M 105 70 Q 96 84 106 94" stroke="rgba(230,170,230,.4)" stroke-width="1.2" fill="none"/>
+    <!-- beetroot -->
+    <path d="M 168 70 Q 164 58 160 52 M 172 70 Q 174 58 178 50" stroke="#a02a50" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="164" cy="48" rx="6" ry="3" fill="#3a9a46" transform="rotate(-30 164 48)"/><ellipse cx="180" cy="46" rx="6" ry="3" fill="#3a9a46" transform="rotate(25 180 46)"/>
+    <circle cx="170" cy="92" r="19" fill="#8a1f45"/>
+    <path d="M 170 110 Q 172 118 170 124" stroke="#8a1f45" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <!-- spinach -->
+    <ellipse cx="235" cy="82" rx="15" ry="24" fill="#2f8f3f"/>
+    <path d="M 235 104 L 235 58 M 235 90 L 227 82 M 235 90 L 243 82" stroke="#7bc27d" stroke-width="1.3" fill="none"/>
+    <!-- onion + tears -->
+    <path d="M 300 72 Q 297 64 301 58" stroke="#6cc06a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="300" cy="92" rx="16" ry="19" fill="#d9b36a"/>
+    <path d="M 290 86 Q 300 98 310 86" stroke="rgba(255,255,255,.3)" stroke-width="1.2" fill="none"/>
+    <g class="shim"><path d="M 322 70 q 3 5 0 8 q -3 -3 0 -8 Z" fill="rgba(110,185,255,.85)"/><path d="M 330 82 q 3 5 0 8 q -3 -3 0 -8 Z" fill="rgba(110,185,255,.85)"/><path d="M 324 94 q 3 5 0 8 q -3 -3 0 -8 Z" fill="rgba(110,185,255,.85)"/></g>
+    <!-- labels -->
+    <text x="40" y="130" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Carotte</text>
+    <text x="40" y="141" text-anchor="middle" font-size="8" fill="rgba(245,170,90,.8)" font-family="Lato">Caroténoïdes</text>
+    <text x="105" y="130" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Chou rouge</text>
+    <text x="105" y="141" text-anchor="middle" font-size="8" fill="rgba(200,140,230,.85)" font-family="Lato">Anthocyanes</text>
+    <text x="170" y="136" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Betterave</text>
+    <text x="170" y="147" text-anchor="middle" font-size="8" fill="rgba(230,110,150,.85)" font-family="Lato">Bétalaïnes</text>
+    <text x="235" y="130" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Épinard</text>
+    <text x="235" y="141" text-anchor="middle" font-size="8" fill="rgba(160,220,120,.85)" font-family="Lato">Chlorophylle</text>
+    <text x="300" y="130" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Oignon</text>
+    <text x="300" y="141" text-anchor="middle" font-size="8" fill="rgba(140,200,255,.85)" font-family="Lato">Composés soufrés</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="14" fill="rgba(212,168,67,.75)">أَزْوَاجًا مِّن نَّبَاتٍ شَتَّىٰ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Ta-Ha : 53-54 — Des plantes de toutes sortes</text>
+    <text x="170" y="170" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.65)" font-family="Lato">Mange de toutes les couleurs</text>
+    <text x="170" y="184" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">L'oignon coupé libère un composé soufré qui fait pleurer</text>
+  `);
+}
+
+/* Sc3 : gourd plant giving shade */
+function buildSc3(el){
+  el.style.background='linear-gradient(180deg,#02060f,#0b1a22,#14200f)';
+  addStars(el,20,.4);
+  svgLayer(el,`
+    <defs><linearGradient id="sand3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(160,128,72,.6)"/><stop offset="100%" stop-color="rgba(100,76,40,.85)"/></linearGradient></defs>
+    <circle cx="288" cy="48" r="14" fill="#f5c842"/>
+    <g class="shim"><circle cx="288" cy="48" r="22" fill="rgba(245,200,66,.18)"/></g>
+    <rect x="0" y="150" width="340" height="50" fill="url(#sand3)"/>
+    <ellipse cx="170" cy="168" rx="92" ry="12" fill="rgba(0,0,0,.28)"/>
+    <path d="M 40 160 Q 70 112 120 98 Q 170 86 220 96 Q 262 106 300 160" stroke="#3e8a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="86" cy="108" rx="24" ry="15" fill="#3a9a46" transform="rotate(-20 86 108)"/>
+    <ellipse cx="140" cy="86" rx="28" ry="17" fill="#2f8f3f"/>
+    <ellipse cx="198" cy="86" rx="28" ry="17" fill="#3a9a46"/>
+    <ellipse cx="248" cy="104" rx="26" ry="16" fill="#2f8f3f" transform="rotate(20 248 104)"/>
+    <ellipse cx="170" cy="68" rx="24" ry="14" fill="#3aa04a"/>
+    <path d="M 140 86 L 140 100 M 198 86 L 198 100 M 170 68 L 170 84" stroke="rgba(123,194,125,.6)" stroke-width="1.2"/>
+    <ellipse cx="112" cy="156" rx="20" ry="13" fill="#c9b45a"/>
+    <path d="M 100 146 Q 96 156 100 165 M 112 143 Q 108 156 112 169 M 124 146 Q 128 156 124 165" stroke="rgba(120,100,30,.5)" stroke-width="1" fill="none"/>
+    <ellipse cx="190" cy="159" rx="18" ry="13" fill="#e8872a"/>
+    <path d="M 183 148 Q 180 159 183 168 M 197 148 Q 200 159 197 168" stroke="rgba(160,70,10,.5)" stroke-width="1" fill="none"/>
+    <ellipse cx="252" cy="156" rx="19" ry="12" fill="#7aa04a"/>
+    <path d="M 240 150 L 264 162 M 238 158 L 258 166" stroke="rgba(230,240,190,.45)" stroke-width="1.2"/>
+    <text x="12" y="132" font-size="9" fill="rgba(160,220,120,.85)" font-family="Lato">Larges feuilles</text>
+    <text x="12" y="143" font-size="8" fill="rgba(160,220,120,.55)" font-family="Lato">= de l'ombre</text>
+    <text x="328" y="132" text-anchor="end" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Un fruit qui nourrit</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">وَأَنبَتْنَا عَلَيْهِ شَجَرَةً مِّن يَقْطِينٍ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">As-Saffat : 146 — Un plant de courge (yaqtîn)</text>
+    <text x="170" y="192" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.55)" font-family="Lato">Une courge peut grossir de plusieurs kilos par jour</text>
+  `);
+}
+
+/* Sc4 : lentils, cucumber, onion and garlic */
+function buildSc4(el){
+  el.style.background='linear-gradient(180deg,#020a14,#0a1410)';
+  addStars(el,14,.3);
+  svgLayer(el,`
+    <!-- lentil plant with root nodules -->
+    <rect x="8" y="124" width="104" height="62" fill="rgba(70,48,22,.9)"/>
+    <line x1="8" y1="124" x2="112" y2="124" stroke="rgba(212,168,67,.25)" stroke-width="1"/>
+    <path d="M 60 124 Q 58 98 60 76" stroke="#3e9a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="96" rx="8" ry="3.4" fill="#5fb85a" transform="rotate(-30 50 96)"/><ellipse cx="70" cy="90" rx="8" ry="3.4" fill="#5fb85a" transform="rotate(30 70 90)"/><ellipse cx="52" cy="80" rx="7" ry="3" fill="#7cca6a" transform="rotate(-25 52 80)"/>
+    <ellipse cx="68" cy="102" rx="6" ry="2.6" fill="#a6c36a" transform="rotate(-70 68 102)"/>
+    <path d="M 60 124 Q 50 146 38 166 M 60 124 Q 62 150 66 176 M 60 124 Q 74 142 90 158" stroke="#e9dcb0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="46" cy="150" r="3" fill="#f0b8c0"/><circle cx="40" cy="163" r="3" fill="#f0b8c0"/><circle cx="63" cy="146" r="3" fill="#f0b8c0"/><circle cx="66" cy="168" r="3" fill="#f0b8c0"/><circle cx="78" cy="146" r="3" fill="#f0b8c0"/><circle cx="86" cy="155" r="3" fill="#f0b8c0"/>
+    <text x="60" y="50" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Lentilles</text>
+    <text x="60" y="61" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">≈ 25 % de protéines</text>
+    <text x="60" y="198" text-anchor="middle" font-size="7.5" fill="rgba(240,184,192,.8)" font-family="Lato">Nodosités : fixent l'azote</text>
+    <!-- cucumber -->
+    <ellipse cx="170" cy="108" rx="38" ry="12" fill="#3a8a3a" transform="rotate(-15 170 108)"/>
+    <path d="M 142 114 L 198 100 M 146 108 L 194 96" stroke="rgba(160,220,120,.4)" stroke-width="1.2"/>
+    <circle cx="160" cy="112" r="1.2" fill="rgba(200,240,160,.7)"/><circle cx="172" cy="108" r="1.2" fill="rgba(200,240,160,.7)"/><circle cx="184" cy="104" r="1.2" fill="rgba(200,240,160,.7)"/>
+    <path d="M 170 140 q 6 9 0 14 q -6 -5 0 -14 Z" fill="rgba(110,185,255,.85)"/>
+    <text x="170" y="70" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Concombre</text>
+    <text x="170" y="170" text-anchor="middle" font-size="9" fill="rgba(140,200,255,.85)" font-family="Lato">≈ 95 % d'eau</text>
+    <!-- onion + garlic -->
+    <path d="M 252 90 Q 249 82 253 76" stroke="#6cc06a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="254" cy="112" rx="17" ry="19" fill="#a85b8a"/>
+    <path d="M 244 106 Q 254 118 264 106" stroke="rgba(255,255,255,.25)" stroke-width="1.2" fill="none"/>
+    <path d="M 294 94 Q 296 86 294 82" stroke="#e7dcc0" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="294" cy="116" rx="14" ry="16" fill="#f0ead8"/>
+    <path d="M 286 106 Q 290 120 294 130 M 302 106 Q 298 120 294 130" stroke="rgba(160,150,120,.6)" stroke-width="1" fill="none"/>
+    <text x="274" y="70" text-anchor="middle" font-size="9" fill="rgba(245,213,122,.85)" font-family="Lato">Oignon et ail</text>
+    <text x="274" y="170" text-anchor="middle" font-size="8" fill="rgba(245,213,122,.5)" font-family="Lato">Des bienfaits simples</text>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.75)">بَقْلِهَا وَقِثَّائِهَا وَفُومِهَا وَعَدَسِهَا وَبَصَلِهَا</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Al-Baqara : 61 — Herbes, concombres, ail, lentilles, oignons</text>
+  `);
+}
+
+/* Sc5 : a bowl of vegetables, gratitude */
+function buildSc5(el){
+  el.style.background='linear-gradient(180deg,#02060f,#08121a,#0c1a10)';
+  addStars(el,40,.7);
+  for(let i=0;i<8;i++){
+    const f=document.createElement('div');f.className='firefly';
+    const sz=Math.random()*3+2;
+    f.style.cssText=`width:${sz}px;height:${sz}px;bottom:${30+Math.random()*120}px;left:${Math.random()*100}%;--ff:${(4+Math.random()*4).toFixed(1)}s;--ffd:${(Math.random()*5).toFixed(1)}s;--fx:${(Math.random()*20-10).toFixed(0)}px;--fy:-12px;--fx2:${(Math.random()*16-8).toFixed(0)}px;--fy2:-6px`;
+    el.appendChild(f);
+  }
+  svgLayer(el,`
+    <rect x="0" y="170" width="340" height="30" fill="rgba(70,48,22,.85)"/>
+    <path d="M 108 130 Q 170 196 232 130 Z" fill="#c9a06a" stroke="rgba(212,168,67,.35)" stroke-width="1.2"/>
+    <ellipse cx="170" cy="130" rx="62" ry="7" fill="#e0c08a"/>
+    <ellipse cx="170" cy="128" rx="56" ry="5" fill="#3a9a46" opacity=".85"/>
+    <ellipse cx="138" cy="122" rx="10" ry="8" fill="#7cca6a"/>
+    <circle cx="168" cy="118" r="9" fill="#d6453d"/>
+    <polygon points="190,126 200,126 195,106" fill="#f0922b"/>
+    <ellipse cx="214" cy="122" rx="9" ry="7" fill="#5fb85a"/>
+    <circle cx="154" cy="120" r="4" fill="#a6e07a"/><circle cx="182" cy="122" r="4" fill="#b6ea8a"/>
+    <g class="shim"><path d="M 150 100 Q 144 88 152 78 Q 158 68 150 58" stroke="rgba(220,235,255,.5)" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g class="shim" style="animation-delay:.8s"><path d="M 170 98 Q 164 86 172 76 Q 178 66 170 56" stroke="rgba(220,235,255,.5)" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g class="shim" style="animation-delay:1.6s"><path d="M 190 100 Q 184 88 192 78 Q 198 68 190 58" stroke="rgba(220,235,255,.5)" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <text x="170" y="14" text-anchor="middle" font-family="Scheherazade New,serif" font-size="13" fill="rgba(212,168,67,.75)">الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ</text>
+    <text x="170" y="28" text-anchor="middle" font-size="9" fill="rgba(212,168,67,.4)" font-family="Lato">Après le repas — Al-Bukhari</text>
+    <text x="170" y="188" text-anchor="middle" font-family="Scheherazade New,serif" font-size="12" fill="rgba(212,168,67,.65)">كُلُوا مِن طَيِّبَاتِ مَا رَزَقْنَاكُمْ وَاشْكُرُوا لِلَّهِ</text>
+    <text x="170" y="198" text-anchor="middle" font-size="8" fill="rgba(212,168,67,.4)" font-family="Lato">Al-Baqara : 172</text>
+  `);
+}
+
+const sceneFns=[buildSc0,buildSc1,buildSc2,buildSc3,buildSc4,buildSc5];
+sceneFns.forEach((fn,i)=>fn(document.getElementById('sc'+i)));
+
+/* ══ SLIDE DOTS ══ */
+const NSLIDES=6;
+const dotsEl=document.getElementById('slide-dots');
+for(let i=0;i<NSLIDES;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=(()=>{const n=i;return()=>goSlide(n);})();
+  dotsEl.appendChild(d);
+}
+let curSlide=0;
+function goSlide(n){
+  document.getElementById('sl-'+curSlide).classList.remove('active');
+  curSlide=n;
+  document.getElementById('sl-'+n).classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>{ d.className='dot'+(i===n?' active':i<n?' done':''); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ QUIZ ══ */
+const Q=[
+  {
+    icon:'🌿',
+    q:"Dans la sourate Al-An'am verset 99, quelle couleur désigne le mot khadir, que fait sortir Allah de la plante ?",
+    opts:["Le rouge","Le vert","Le bleu","Le doré"],
+    ans:1,
+    fb:"Allah dit qu'Il fait sortir de la plante « du vert » (خَضِرًا). Le vert des feuilles vient de la chlorophylle, qui capte la lumière du soleil et permet à la plante de fabriquer sa nourriture.",
+    ayah:"« Nous avons fait sortir la végétation de toute chose, et de celle-ci Nous avons fait sortir une plante verte. » — Al-An'am : 99"
+  },
+  {
+    icon:'🥕',
+    q:"Quand on mange une carotte, quelle partie de la plante consomme-t-on ?",
+    opts:["La racine","La feuille","La fleur","La graine"],
+    ans:0,
+    fb:"La carotte est la racine de la plante. On mange aussi des feuilles (épinard), des fleurs (brocoli), des bulbes (oignon), des graines (petit pois) et même des fruits (la tomate, botaniquement). Toutes les parties d'une plante peuvent nourrir l'homme.",
+    ayah:"« Nous avons fait sortir la végétation de toute chose, et de celle-ci Nous avons fait sortir du vert. » — Al-An'am : 99"
+  },
+  {
+    icon:'🐑',
+    q:"Selon la sourate 'Abasa verset 32, les plantes sont une jouissance pour qui ?",
+    opts:["Pour les hommes uniquement","Pour vous et pour votre bétail","Pour les oiseaux seulement","Pour les rois"],
+    ans:1,
+    fb:"Après avoir cité le raisin, les herbes fraîches, l'olivier, le palmier, les fruits et les pâturages, Allah conclut : « une jouissance pour vous et pour votre bétail ». La même végétation nourrit les hommes et les animaux.",
+    ayah:"« …une jouissance pour vous et pour votre bétail. » — 'Abasa : 32"
+  },
+  {
+    icon:'🌈',
+    q:"Que dit la sourate Ta-Ha verset 53 sur les plantes qu'Allah fait sortir par l'eau ?",
+    opts:["Elles sont toutes identiques","Ce sont des couples de plantes de toutes sortes","Elles poussent sans eau","Elles sont toutes amères"],
+    ans:1,
+    fb:"Le verset parle de « couples de plantes de toutes sortes » (أَزْوَاجًا مِّن نَّبَاتٍ شَتَّىٰ), suivi de : « Mangez et faites paître votre bétail ». Cette variété se retrouve dans l'assiette : couleurs, textures et saveurs nées de la même eau.",
+    ayah:"« Nous avons fait sortir des couples de plantes de toutes sortes. Mangez et faites paître votre bétail. » — Ta-Ha : 53-54"
+  },
+  {
+    icon:'🎃',
+    q:"Quelle plante Allah fait-Il pousser sur Yunus عليه السلام cité dans As-Saffat verset 146 ?",
+    opts:["Un palmier","Un olivier","Un plant de courge (yaqtîn)","Une vigne"],
+    ans:2,
+    fb:"Allah fit pousser sur Yunus عليه السلام un plant de yaqtîn. Selon de nombreux commentateurs, il s'agit d'une courge (ou d'une plante de la même famille), dont les larges feuilles donnent de l'ombre et dont le fruit nourrit. Un légume devient un signe de la sollicitude d'Allah.",
+    ayah:"« Et Nous fîmes pousser au dessus de lui un plant de courge (yaqtîn). » — As-Saffat : 146"
+  },
+  {
+    icon:'🧅',
+    q:"Parmi ces aliments, lequel est cité dans la sourate Al-Baqara verset 61 ?",
+    opts:["Les lentilles","Les carottes","Les pommes de terre","Le brocoli"],
+    ans:0,
+    fb:"Le verset cite les herbes, les concombres, l'ail (ou le blé, selon les commentateurs), les lentilles et les oignons. Le reproche ne vise pas ces aliments, qui sont des bienfaits d'Allah, mais l'attitude de ceux qui se plaignaient de ce qu'ils avaient reçu.",
+    ayah:"« Ses herbes, ses concombres, son ail, ses lentilles et ses oignons. » — Al-Baqara : 61"
+  },
+  {
+    icon:'🕌',
+    q:"Pourquoi le Prophète ﷺ a-t-il demandé de ne pas s'approcher de la mosquée après avoir mangé de l'ail ou de l'oignon crus ?",
+    opts:["Parce que ces aliments sont interdits","Par égard pour les fidèles, à cause de l'odeur, sans que ces aliments soient interdits","Parce qu'ils rendent impur","Parce qu'ils annulent la prière à distance"],
+    ans:1,
+    fb:"Le Prophète ﷺ a précisé que ces plantes ne sont pas interdites : c'est leur odeur qu'il n'aimait pas. Il a donc demandé à celui qui en avait mangé crus de ne pas s'approcher de la mosquée, par égard pour les autres fidèles. (Rapporté par Muslim)",
+    ayah:"« Ô vous qui croyez ! Mangez des bonnes choses que Nous vous avons attribuées. » — Al-Baqara : 172"
+  },
+  {
+    icon:'🤲',
+    q:"Que disait le Prophète ﷺ à la fin d'un repas ?",
+    opts:["Il se levait sans rien dire","Il louait Allah d'une louange abondante, bonne et bénie","Il demandait un second plat","Il récitait la sourate Ya-Sin"],
+    ans:1,
+    fb:"Il disait : « Louange à Allah, louange abondante, bonne et bénie » (الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ). Un simple plat de légumes devient un acte d'adoration quand il est accompagné de gratitude.",
+    ayah:"« Mangez des bonnes choses que Nous vous avons attribuées, et remerciez Allah. » — Al-Baqara : 172"
+  }
+];
+
+let cur=0,score=0,answered=false;
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderQ(){
+  answered=false;
+  const q=Q[cur];
+  document.getElementById('q-icon').textContent=q.icon;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('q-count').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('qprog').style.width=`${(cur/Q.length)*100}%`;
+  const opts=document.getElementById('options');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>pick(i);opts.appendChild(b);
+  });
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const q=Q[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+  if(i!==q.ans)document.querySelectorAll('.opt')[i].classList.add('wrong');
+  else score++;
+  document.getElementById('fb-text').textContent=q.fb;
+  document.getElementById('fb-ayah').textContent=q.ayah;
+  document.getElementById('fb-box').style.display='block';
+  document.getElementById('qnext').style.display='block';
+  document.getElementById('score-pill').textContent=`⭐ ${score}`;
+}
+document.getElementById('qnext').onclick=()=>{ cur++;if(cur>=Q.length)showEnd();else renderQ(); };
+function showEnd(){
+  document.getElementById('q-card').style.display='none';
+  document.getElementById('fb-box').style.display='none';
+  document.getElementById('qnext').style.display='none';
+  document.getElementById('quiz-header').style.display='none';
+  const pct=score/Q.length;
+  let badge,title,msg;
+  if(pct===1){ badge='🌟';title='Exceptionnel — بارك الله فيك';msg="Tu as répondu correctement à toutes les questions ! La prochaine fois que tu manges des légumes, dis bismillah, savoure sans te plaindre, puis termine par alhamdulillah : une feuille, une racine ou une graine, tout est un don d'Allah."; }
+  else if(pct>=.625){ badge='🥬';title='Très bien — أحسنت';msg="Tu connais bien les signes d'Allah dans les légumes. Relis les leçons sur la courge de Yunus et sur Al-Baqara : 61 — de belles occasions de méditer et de remercier."; }
+  else { badge='🌱';title='Bon début — استمر في التعلم';msg="Chaque légume cache des signes discrets. Reprends les leçons, puis regarde ton prochain plat avec d'autres yeux : couleurs, saveurs, parties de la plante — et remercie Celui qui te le donne."; }
+  document.getElementById('end-badge').textContent=badge;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-big').textContent=score;
+  document.getElementById('end-msg').textContent=msg;
+  document.getElementById('end-screen').style.display='block';
+  document.getElementById('qprog').style.width='100%';
+}
+function restartQuiz(){
+  cur=0;score=0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('quiz-header').style.display='flex';
+  document.getElementById('score-pill').textContent='⭐ 0';
+  renderQ();
+}
+function reviewIntro(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+  goSlide(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
